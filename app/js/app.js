@@ -1,6 +1,7 @@
 import * as C from './core.js';
 import * as DB from './store.js';
 import { I, bee, TH, scene } from './art.js';
+import { GUIDE } from './guide.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -20,6 +21,7 @@ const ico = s => `<i class="ico" style="background:${sub(s)[1]}">${I(sub(s)[2], 
 const chip = (a, v, html, on, color = '') => B(a, v, html, 'chip', `aria-pressed="${!!on}" ${color ? `style="--c:${color}"` : ''}`);
 const subChip = (a, s, on) => chip(a, s, I(sub(s)[2], 20) + esc(sub(s)[0]), on, sub(s)[1]);
 const say = (text, sad, size = 62) => `<div class="bee">${bee(size, sad ? 'met' : '')}<p>${text}</p></div>`;
+const help = p => B('help', p, '?', 'x q', `aria-label="Hướng dẫn: ${GUIDE[p][0]}"`);
 const seg = (a, list, cur) => `<div class="seg">${list.map(([v, n]) => B(a, v, n, '', `aria-pressed="${v === cur}"`)).join('')}</div>`;
 const item = t => {
   const d = today(), p = C.planOf(t, d);
@@ -37,7 +39,7 @@ const bloom = () => tasks().filter(t => C.stage(t, today()) === 3).length;
 /* ---------- Các trang ---------- */
 const hero = () => {
   const a = C.nextAction(D, K(), now()), x = {
-    run: () => ['Trận đang dang dở', D.run && find(D.run.task)?.t | 'Tập trung', B('sheet', 'run', 'Quay lại trận', 'btn v')],
+    run: () => ['Trận đang dang dở', D.run && find(D.run.task)?.t || 'Tập trung', B('sheet', 'run', 'Quay lại trận', 'btn v')],
     setup: () => ['Bước đầu tiên', 'Nạp thời khóa biểu trên lớp', B('gosetup', '', 'Nạp ngay', 'btn v')],
     capture: () => ['Về tới căn cứ', 'Hôm nay có nhiệm vụ gì?', B('sheet', 'capture', 'Nhận nhiệm vụ', 'btn v')],
     plan: () => ['Hạn chót sát nút', `${a.n} nhiệm vụ chưa lên lịch`, B('goplan', '', 'Lên lịch ngay', 'btn v')],
@@ -53,7 +55,7 @@ const pages = {
     const k = K(), d = today(), all = tasks(), m = C.minutes(D, k, d), next = C.nextSchoolDay(k, d);
     const list = C.sortTasks(all.filter(t => t.done ? C.iso(new Date(t.done)) === d : t.due <= C.addDays(d, 1) || C.planOf(t, d)?.d === d));
     const exam = C.testsOf(D, k, d)[0];
-    return `<div class="row hd"><button type="button" class="av" data-a="sheet" data-v="kids" aria-label="Đổi bạn hoặc cài đặt">${bee(46)}</button><div class="g"><h1>${esc(k.name)}, sẵn sàng chưa?</h1><p class="sm">${C.longDay(d)}</p></div><span class="pill">${I(T().i, 20)}${bloom()} ${T().one}</span></div>
+    return `<div class="row hd"><button type="button" class="av" data-a="sheet" data-v="kids" aria-label="Đổi bạn hoặc cài đặt">${bee(46)}</button><div class="g"><h1>${esc(k.name)}, sẵn sàng chưa?</h1><p class="sm">${C.longDay(d)}</p></div><span class="pill cnt">${I(T().i, 20)}${bloom()} ${T().one}</span>${help('home')}</div>
     <div class="two"><div>${hero()}<div class="card"><h3>Nhiệm vụ hôm nay</h3>${list.length ? `<ul>${list.map(item).join('')}</ul>` : '<p class="sm">Hôm nay chưa có nhiệm vụ nào.</p>'}</div></div>
     <div>${B('tab', 'gar', garden(), 'scene', `aria-label="Mở ${T().me}"`)}
     <div class="card row">${ring(m, k.limit)}<div class="g"><b>${m} trên ${k.limit} phút</b><p class="sm">${m >= k.limit ? 'Đủ rồi. Rút lui, nghỉ ngơi!' : 'Tập trung hôm nay'}</p></div></div>
@@ -62,15 +64,15 @@ const pages = {
   },
   cal() {
     const body = { self: calSelf, class: calClass, test: calTest }[V.cal]();
-    return `<div class="row hd"><h1 class="g">Kế hoạch tác chiến</h1>${V.cal === 'self' ? B('print', '', `<span class="row">${I('print', 24)}In tuần này</span>`, 'btn n') : ''}</div>${seg('cal', [['self', 'Tự học'], ['class', 'Trên lớp'], ['test', 'Kiểm tra']], V.cal)}${body}`;
+    return `<div class="row hd"><h1 class="g">Kế hoạch tác chiến</h1>${V.cal === 'self' ? B('print', '', `<span class="row">${I('print', 24)}In tuần này</span>`, 'btn n') : ''}${help('cal')}</div>${seg('cal', [['self', 'Tự học'], ['class', 'Trên lớp'], ['test', 'Kiểm tra']], V.cal)}${body}`;
   },
   hw() {
     const all = C.sortTasks(tasks()), open = all.filter(t => !t.done), done = all.filter(t => t.done).slice(0, 20);
-    return `<div class="hd"><h1>${open.length ? `Còn ${open.length} nhiệm vụ` : 'Sạch nhiệm vụ'}</h1></div>${open.length ? `<div class="card"><ul>${open.map(item).join('')}</ul></div>` : say('Có nhiệm vụ mới thì bấm dấu cộng, tôi ghi lại.')}${done.length ? `<h3 class="t">Vừa hạ xong</h3><div class="card"><ul>${done.map(item).join('')}</ul></div>` : ''}`;
+    return `<div class="row hd"><h1 class="g">${open.length ? `Còn ${open.length} nhiệm vụ` : 'Sạch nhiệm vụ'}</h1>${help('hw')}</div>${open.length ? `<div class="card"><ul>${open.map(item).join('')}</ul></div>` : say('Có nhiệm vụ mới thì bấm dấu cộng, tôi ghi lại.')}${done.length ? `<h3 class="t">Vừa hạ xong</h3><div class="card"><ul>${done.map(item).join('')}</ul></div>` : ''}`;
   },
   gar() {
     const k = K(), t = T(), got = k.cards[k.theme], j = Math.max(0, C.jar(D, k)), full = got.length === t.f.length;
-    return `<div class="row hd"><h1 class="g">${t.me}</h1><div class="tags">${['gar', 'spa'].map(x => chip('theme', x, I(TH[x].i, 22) + TH[x].n, k.theme === x)).join('')}</div></div>
+    return `<div class="row hd"><h1 class="g">${t.me}</h1><div class="tags">${['gar', 'spa'].map(x => chip('theme', x, I(TH[x].i, 22) + TH[x].n, k.theme === x)).join('')}</div>${help('gar')}</div>
     <div class="two"><div><div class="scene">${garden()}</div><p class="sm gap">Lên lịch một nhiệm vụ là dựng được ${k.theme === 'spa' ? 'quỹ đạo' : 'cột đèn'}. Hạ xong thì ${k.theme === 'spa' ? 'hành tinh hiện ra' : 'đèn sáng, bóng tối lùi lại'}. Nghỉ một ngày không mất gì cả.</p></div>
     <div class="card"><h3>${t.jar}</h3><div class="jar"><i style="width:${Math.min(100, j / C.JAR * 100)}%"></i></div><p class="sm">${j} trên ${C.JAR} phút tập trung</p>${B('sheet', 'open', full ? 'Đã giải mã hết' : t.open, 'btn w v', j < C.JAR || full ? 'disabled' : '')}</div></div>
     <h3 class="t">Hồ sơ mật, ${got.length} trên ${t.f.length}</h3>${got.length ? `<div class="fact">${got.map(i => `<div class="card"><b>${t.f[i][0]}</b><p>${t.f[i][1]}</p></div>`).join('')}</div>` : '<p class="sm">Tập trung đủ 60 phút là mở được hồ sơ đầu tiên.</p>'}`;
@@ -156,10 +158,11 @@ const sheets = {
   slots(s) { return `${top('Khung giờ tự học')}<form novalidate data-form="slots"><div class="times">${s.f.a.map((t, i) => `<label for="tm${i}">Khung ${i + 1}</label><input type="time" id="tm${i}" data-i="${i}" value="${t}">`).join('')}</div><div class="row gap">${B('tadd', '', 'Thêm khung', 'chip')}${s.f.a.length > 1 ? B('tcut', '', 'Bớt khung cuối', 'chip') : ''}</div>${err()}<button class="btn v w">Lưu</button></form>`; },
   custom(s) { return `${top('Thêm môn')}<form novalidate data-form="custom"><label for="cn">Tên môn</label><input type="text" id="cn" data-f="t" maxlength="20" autocomplete="off" placeholder="STEM" value="${esc(s.f.t)}">${err()}<button class="btn v w">Thêm</button></form>`; },
   open: () => `${top('Chọn một hồ sơ')}<div class="tags">${T().f.map((q, i) => K().cards[K().theme].includes(i) ? '' : chip('card', i, q[0])).join('')}</div>`,
+  guide(s) { const [, why, list] = GUIDE[s.p]; return `${top('Hướng dẫn')}<div class="tags gap">${Object.entries(GUIDE).map(([v, g]) => chip('gp', v, g[0], v === s.p)).join('')}</div>${say(why)}<ul class="gd">${list.map(([n, t]) => `<li><b>${n}</b><p>${t}</p></li>`).join('')}</ul>`; },
   kids(s) {
-    const k = K(); return `${top('Cài đặt')}<p class="lb">Ai đang chơi?</p><div class="tags gap">${D.kids.map(q => chip('kid', q.id, `${esc(q.name)}, lớp ${q.grade}`, q.id === k.id)).join('')}${chip('newkid', '', 'Thêm người chơi')}</div>
+    const k = K(); return `${top('Cài đặt')}<p class="lb">Ai đang chơi?</p><div class="tags gap">${D.kids.map(q => chip('kid', q.id, `${esc(q.name)}, lớp ${q.grade}`, q.id === k.id)).join('')}${chip('newkid', '', 'Thêm người chơi')}</div>${B('help', 'start', 'Hướng dẫn sử dụng', 'btn n w gap')}
     <div class="card"><h3>Dành cho bố mẹ</h3><label for="lim">${esc(k.name)} tự học tối đa <span id="lv">${k.limit}</span> phút mỗi ngày</label><input type="range" id="lim" min="30" max="180" step="15" value="${k.limit}"><p class="lb">Lên lớp mới</p><div class="tags gap">${[4, 5, 6, 7].map(g => chip('grade', g, `Lớp ${g}`, k.grade === g)).join('')}</div>
-    <p class="lb">Sao lưu</p><p class="sm gap">Dữ liệu chỉ nằm trên máy này. Mỗi tuần nên lưu một bản vào Tệp hoặc Drive.</p><div class="tags">${B('backup', '', 'Lưu bản sao', 'chip')}<label class="chip file" for="restore">Khôi phục</label><input class="hide" type="file" id="restore" accept="application/json,.json"></div>
+    <p class="lb">Sao lưu</p><p class="sm gap">Dữ liệu chỉ nằm trên máy này. Mỗi tuần nên lưu một bản vào Tệp hoặc Drive.</p><div class="tags">${B('help', 'data', 'Dữ liệu lưu ở đâu?', 'chip')}${B('backup', '', 'Lưu bản sao', 'chip')}<label class="chip file" for="restore">Khôi phục</label><input class="hide" type="file" id="restore" accept="application/json,.json"></div>
     <p class="lb">Xóa dữ liệu</p>${B('delkid', '', s.sure ? `Chạm lần nữa để xóa hết của ${esc(k.name)}` : `Xóa ${esc(k.name)} khỏi máy`, `chip ${s.sure ? 'no' : ''}`)}</div>`;
   },
 };
@@ -203,6 +206,7 @@ const flip = (a, v) => { const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i,
 const A = {
   tab(v) { V.tab = v; V.pick = V.paint = null; }, cal(v) { V.cal = v; V.pick = V.paint = null; }, week(v) { V.week = +v ? C.addDays(V.week, +v) : C.monday(today()); },
   goplan() { V.tab = 'cal'; V.cal = 'self'; V.week = C.monday(today()); }, gosetup() { V.tab = 'cal'; V.cal = 'class'; V.paint = 'toan'; }, gotest() { V.tab = 'cal'; V.cal = 'test'; },
+  help(v) { V.sheet = { t: 'guide', p: v, back: V.sheet?.t }; }, gp(v) { V.sheet.p = v; $('sheet').firstElementChild.scrollTop = 0; },
   sheet: openSheet, close() { const back = V.sheet?.back; V.sheet = back ? { t: back } : null; },
   sgrade(v) { V.setup.grade = +v; }, stheme(v) { V.setup.theme = v; }, cancelnew() { V.adding = false; },
   // bài tập

@@ -3,7 +3,7 @@
 Web app giúp học sinh lớp 4 đến lớp 7 ghi bài và tự xếp giờ học.
 
 - `app/`: app thật, web tĩnh, không cần cài thư viện hay build.
-  - `js/core.js`: dữ liệu và quy tắc; `js/app.js`: màn hình; `js/store.js`: lưu trên máy; `js/art.js`: hình vẽ.
+  - `js/core.js`: dữ liệu và quy tắc; `js/app.js`: màn hình; `js/store.js`: lưu trên máy; `js/art.js`: hình vẽ; `js/guide.js`: chữ của trang Hướng dẫn.
   - `sw.js`: chạy khi mất mạng. **Sửa tệp nào trong `app/` cũng phải tăng số `V` ở đầu tệp này**, nếu không các máy vẫn dùng bản cũ.
 - `du_lieu_rieng/`: tên và lịch của các bé, chỉ nằm trên máy, **không đưa lên GitHub** (kho công khai). `mau/` cũng không đưa lên.
 - `test/`: kiểm tra quy tắc, chạy `node --test test/core.test.mjs`.
@@ -19,6 +19,14 @@ Chưa có: đồng bộ với bố mẹ, nhóm lớp, thông báo nhắc giờ, 
 Giọng điệu (25/12/2026): Ong Đêm xưng "tôi", gọi bé là "cậu"; câu ngắn, kiểu đồng đội trong game.
 Bài tập = nhiệm vụ, hạn nộp = hạn chót, bài kiểm tra = boss, làm xong = hạ xong. Không dọa, không phạt, không máu me.
 Phần "Dành cho bố mẹ" giữ giọng bình thường.
+
+## Dữ liệu lưu ở đâu
+Nằm trong kho IndexedDB tên `ong-cham` của trình duyệt trên từng máy: ngăn `doc` giữ một bản ghi chứa tên, lịch, nhiệm vụ, kiểm tra, phút tập trung; ngăn `pix` giữ ảnh đã thu nhỏ.
+App không gửi dữ liệu này lên GitHub hay máy chủ nào. Trên iPad, Safari và biểu tượng ngoài màn hình chính là hai kho riêng.
+Cách duy nhất để chuyển sang máy khác là Cài đặt > Lưu bản sao, rồi Khôi phục (thay toàn bộ dữ liệu ở máy nhận).
+
+## Hướng dẫn sử dụng
+Nằm ngay trong app: nút dấu hỏi ở mỗi trang, hoặc Cài đặt > Hướng dẫn sử dụng. **Đổi chức năng nào thì sửa luôn mục đó trong `js/guide.js`.**
 
 ## Đưa bản mới lên mạng
 Địa chỉ: https://bimtuandohuu-eng.github.io/ong-dem/ (nhánh `gh-pages` chỉ chứa thư mục `app/`).

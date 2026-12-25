@@ -1,0 +1,65 @@
+// Nội dung trang Hướng dẫn. Mỗi mục: [tên trên nút, để làm gì, [[chức năng, giải thích], ...]].
+// Phần của bé dùng giọng Ong Đêm; hai mục cuối dành cho bố mẹ nên dùng giọng bình thường.
+export const GUIDE = {
+  start: ['Bắt đầu', 'Tôi giúp cậu nhớ bài được giao, tự chọn giờ làm, và biết lúc nào xong để nghỉ. Mở vài giây, xem việc, rồi cất máy.', [
+    ['1. Tan học: nhận nhiệm vụ', 'Chạm môn có bài về nhà rồi ghi lại. Ghi ngay thì tối khỏi phải nhớ.'],
+    ['2. Lên lịch', 'Đặt từng nhiệm vụ vào một giờ trống. Có giờ rồi thì dễ bắt tay vào làm hơn.'],
+    ['3. Vào trận', 'Bấm nút tam giác đỏ, chọn số phút, cất máy sang bên và làm bài.'],
+    ['4. Buổi tối: soạn cặp', 'Đánh dấu từng món cho ngày mai để khỏi quên sách vở.'],
+    ['Cần xem lại', 'Mỗi trang có nút dấu hỏi, bấm vào là tới đúng phần của trang đó.'],
+  ]],
+  home: ['Hôm nay', 'Trang này trả lời một câu: bây giờ làm gì?', [
+    ['Thẻ đỏ lớn', 'Chỉ hiện một việc nên làm ngay, đổi theo giờ trong ngày. Cậu không phải nghĩ xem bắt đầu từ đâu.'],
+    ['Nhiệm vụ hôm nay', 'Gồm bài phải nộp hôm nay hoặc ngày mai, bài quá hạn và bài cậu đã xếp vào hôm nay. Chạm ô vuông khi xong, chạm nút đỏ để vào trận, chạm tên bài để sửa.'],
+    ['Vòng số phút', 'Số phút cậu đã tập trung hôm nay so với mức tối đa. Đủ rồi thì nghỉ.'],
+    ['Lịch lớp ngày tới, Soạn cặp', 'Cho biết ngày học tới có môn gì và cần mang gì.'],
+    ['Thẻ boss', 'Bài kiểm tra gần nhất, để cậu ôn sớm chứ không dồn vào tối cuối.'],
+    ['Hình Ong Đêm ở góc trên', 'Đổi người chơi và mở Cài đặt.'],
+  ]],
+  cal: ['Lịch', 'Nơi cậu tự quyết định giờ học của mình. Có ba phần: Tự học, Trên lớp và Kiểm tra.', [
+    ['Tự học: xếp giờ', 'Chạm một nhiệm vụ rồi chạm ô đang sáng, hoặc kéo thả. Chỉ những ngày trước hạn chót mới sáng. Chạm nhiệm vụ đã xếp để lấy ra.'],
+    ['Tự học: hàng Phút', 'Tổng số phút của từng ngày. Ô chuyển vàng là quá tải, nên dời bớt sang ngày khác.'],
+    ['Tự học: trượt giờ', 'Qua ngày mà chưa làm xong thì nhiệm vụ quay về danh sách chờ. Cậu chỉ cần xếp lại, không bị trừ gì.'],
+    ['Lịch bận và khung giờ', 'Ghi giờ học bơi, ăn tối để không xếp trùng. Chạm ô bận để bỏ. Đổi khung giờ cho khớp với nhà cậu.'],
+    ['In tuần này', 'In cả lịch lớp và lịch tự học ra một tờ để dán ở góc học tập.'],
+    ['Trên lớp: thời khóa biểu', 'Tôi dựa vào đây để gợi ý hạn chót, hỏi bài lúc tan học và nhắc soạn cặp, nên cần nhập đúng lịch lớp cậu.'],
+    ['Trên lớp: cách nhập', 'Bấm Sửa thời khóa biểu, chọn môn rồi chạm các ô có môn đó. Ảnh chụp lịch lớp chỉ để nhìn theo, tôi không tự đọc ảnh được.'],
+    ['Kiểm tra: chia 3 buổi ôn', 'Tạo ba nhiệm vụ ôn, mỗi buổi 30 phút. Sau đó cậu xếp từng buổi vào lịch.'],
+  ]],
+  hw: ['Nhiệm vụ', 'Toàn bộ bài được giao nằm ở một chỗ, bài gần hạn nhất đứng trên cùng.', [
+    ['Nút dấu cộng đỏ', 'Thêm nhiệm vụ từ bất kỳ trang nào.'],
+    ['Hạn chót', 'Tôi gợi ý tiết học tới của môn đó. Cô giao ngày khác thì cậu chọn lại.'],
+    ['Mất khoảng bao lâu', 'Tập ước lượng thời gian. Bài dài hơn 30 phút được chia thành nhiều phần cho đỡ ngợp.'],
+    ['Thêm tài liệu', 'Dán đường dẫn bài đọc hoặc chụp đề bài. Lúc vào trận là có sẵn để xem.'],
+    ['Sửa hoặc xóa', 'Chạm tên bài. Xóa nhầm thì bấm Hoàn tác ngay lúc đó.'],
+    ['Vừa hạ xong', 'Những bài mới xong gần đây. Bấm nhầm thì chạm ô vuông lần nữa để mở lại.'],
+  ]],
+  run: ['Vào trận', 'Đồng hồ giúp cậu tập trung vào một việc trong một quãng ngắn, rồi nghỉ.', [
+    ['Vở và sách', 'Úp iPad xuống bàn, làm bài trên giấy. Tôi vẫn tính giờ.'],
+    ['Đọc trên iPad', 'Mở tài liệu hoặc app đọc khác. Đồng hồ vẫn tính đúng khi cậu rời app.'],
+    ['Khi hết giờ', 'Tôi chỉ kêu được khi app đang mở trên màn hình. Nếu máy đã tắt màn hình hoặc cậu ở app khác, quay lại đây là thấy kết quả.'],
+    ['Tạm dừng, Hạ xong rồi', 'Có việc thì tạm dừng. Xong sớm thì kết thúc luôn, số phút đã học vẫn được tính.'],
+    ['Trận này thế nào?', 'Để cậu tự nhìn lại bài nào dễ, bài nào khó. Câu trả lời được lưu, nhưng chưa có trang xem tổng kết.'],
+  ]],
+  gar: ['Vùng đất', 'Nơi cậu nhìn thấy công sức của mình lớn dần. Nghỉ một ngày không mất gì cả.', [
+    ['Đèn hoặc hành tinh', 'Xếp giờ cho một nhiệm vụ là dựng được cột đèn hoặc quỹ đạo. Hạ xong nhiệm vụ đã xếp giờ hoặc đã vào trận thì đèn sáng hẳn, hành tinh hiện đủ.'],
+    ['Năng lượng', 'Mỗi phút tập trung là một điểm. Đủ 60 điểm thì mở được một hồ sơ mật.'],
+    ['Hồ sơ mật', 'Chuyện lạ có thật về loài vật hoặc vũ trụ. Cậu tự chọn hồ sơ muốn mở.'],
+    ['Căn cứ hay Vũ trụ', 'Đổi lúc nào cũng được. Mỗi nơi có 6 hồ sơ riêng, hồ sơ đã mở vẫn còn.'],
+  ]],
+  parent: ['Bố mẹ', 'App để con tự ghi bài và tự xếp giờ. Bố mẹ chỉ cần đặt giới hạn và thỉnh thoảng cùng con xem lại lịch tuần.', [
+    ['Số phút tự học tối đa', 'Khi vượt mức, app nhắc con dời bớt bài hoặc nghỉ. App không khóa máy và không chặn con học tiếp.'],
+    ['Lên lớp mới', 'Đổi danh sách môn theo lớp. Thời khóa biểu cũ vẫn giữ nguyên, bố mẹ cùng con sửa lại.'],
+    ['Nhiều bé chung một máy', 'Bấm Thêm người chơi trong Cài đặt. Mỗi bé có lịch và nhiệm vụ riêng, nhưng không có mật khẩu nên các bé xem được của nhau.'],
+    ['Theo dõi con', 'Hiện phải xem trên máy của con: trang Hôm nay, trang Lịch hoặc bản in tuần. App chưa gửi thông tin hay nhắc nhở sang điện thoại bố mẹ.'],
+    ['Có bản mới', 'Khi hiện thông báo Ong Đêm có bản mới, bấm Cập nhật. Dữ liệu của con vẫn giữ nguyên.'],
+  ]],
+  data: ['Dữ liệu', 'Mọi thứ con nhập được lưu ngay trong máy đang dùng. App không gửi dữ liệu này đi đâu.', [
+    ['Những gì được lưu', 'Tên hoặc biệt danh, lớp, thời khóa biểu, nhiệm vụ, lịch kiểm tra, số phút tập trung và ảnh đã chụp. App tự lưu sau mỗi thao tác.'],
+    ['Mỗi máy một kho riêng', 'Nhập trên iPad thì điện thoại không thấy. Trên iPad, Safari và biểu tượng ngoài màn hình chính cũng là hai kho riêng, nên hãy thêm biểu tượng trước rồi mới nhập.'],
+    ['Khi nào có thể mất', 'Xóa biểu tượng app, chỉ mở bằng Safari rồi bỏ lâu không vào (Safari có thể tự dọn), xóa dữ liệu trang web, dùng chế độ duyệt riêng tư, hoặc máy hỏng, máy bị cài lại.'],
+    ['Lưu bản sao', 'Mở Cài đặt, bấm Lưu bản sao, cất tệp vào Tệp hoặc Drive, nên làm mỗi tuần một lần. Tệp có cả ảnh và không có mật khẩu, vì vậy đừng gửi vào nhóm chung.'],
+    ['Khôi phục hoặc chuyển máy', 'Mở Cài đặt trên máy mới, bấm Khôi phục và chọn tệp. Tệp sẽ thay toàn bộ dữ liệu đang có trên máy đó.'],
+    ['Trên mạng có gì', 'GitHub chỉ giữ bản thân ứng dụng, không có dữ liệu của con. App tải kiểu chữ từ Google.'],
+  ]],
+};
