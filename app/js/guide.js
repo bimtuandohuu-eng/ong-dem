@@ -51,7 +51,8 @@ export const GUIDE = {
     ['Số phút tự học tối đa', 'Khi vượt mức, app nhắc con dời bớt bài hoặc nghỉ. App không khóa máy và không chặn con học tiếp.'],
     ['Lên lớp mới', 'Đổi danh sách môn theo lớp. Thời khóa biểu cũ vẫn giữ nguyên, bố mẹ cùng con sửa lại.'],
     ['Nhiều bé chung một máy', 'Bấm Thêm người chơi trong Cài đặt. Mỗi bé có lịch và nhiệm vụ riêng, nhưng không có mật khẩu nên các bé xem được của nhau.'],
-    ['Kết nối ba mẹ', 'Vào Cài đặt, bấm Kết nối ba mẹ để tạo mã. Ba mẹ theo dõi trên một trang riêng ở điện thoại của mình, không dùng trang của con. Nên tự tay làm bước này.'],
+    ['Kết nối ba mẹ', 'Vào Cài đặt, bấm Kết nối ba mẹ để tạo mã. Ba mẹ theo dõi trên một trang riêng ở điện thoại của mình, không dùng trang của con. Lần đầu cần đặt mã PIN 4 số, nên ba mẹ tự tay làm bước này.'],
+    ['Mã PIN của ba mẹ', 'Cần khi tạo mã, đồng ý người mới, ngừng kết nối, xóa bé hoặc khôi phục bản sao trên máy đã kết nối. Nhập sai 5 lần thì khóa 5 phút. Quên thì bấm Quên mã PIN và lấy mã từ điện thoại của ba mẹ.'],
     ['Ai đang theo dõi', 'Cũng ở Kết nối ba mẹ, xem tên từng người đã nối. Thấy người lạ thì bấm Ngừng kết nối rồi nối lại.'],
     ['Có bản mới', 'Khi hiện thông báo Ong Đêm có bản mới, bấm Cập nhật. Dữ liệu của con vẫn giữ nguyên.'],
   ]],
@@ -71,6 +72,6 @@ export const GUIDE = {
     ['Khi nào có thể mất', 'Xóa biểu tượng app, chỉ mở bằng Safari rồi bỏ lâu không vào (Safari có thể tự dọn), xóa dữ liệu trang web, dùng chế độ duyệt riêng tư, hoặc máy hỏng, máy bị cài lại.'],
     ['Lưu bản sao', 'Mở Cài đặt, bấm Lưu bản sao, cất tệp vào Tệp hoặc Drive, nên làm mỗi tuần một lần. Tệp có cả ảnh và không có mật khẩu, vì vậy đừng gửi vào nhóm chung.'],
     ['Khôi phục hoặc chuyển máy', 'Mở Cài đặt trên máy mới, bấm Khôi phục và chọn tệp. Tệp sẽ thay toàn bộ dữ liệu đang có trên máy đó.'],
-    ['Trên mạng có gì', 'GitHub chỉ giữ bản thân ứng dụng, không có dữ liệu của con. Dữ liệu đã bật kết nối nằm ở Supabase. App tải kiểu chữ từ Google.'],
+    ['Trên mạng có gì', 'GitHub chỉ giữ bản thân ứng dụng, không có dữ liệu của con. Dữ liệu đã bật kết nối nằm ở Supabase, và mỗi đêm được chép vào một Google Sheet riêng của người quản trị. App tải kiểu chữ từ Google.'],
   ]],
 };

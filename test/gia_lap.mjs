@@ -13,7 +13,7 @@ export const makeDb = async () => {
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid', true), '')::uuid $$;
     grant usage on schema auth, public to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
     alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-  const sql = readFileSync(path.join(root, 'supabase/01_ba_me.sql'), 'utf8');
+  const sql = ['01_ba_me', '02_sheet'].map(f => readFileSync(path.join(root, `supabase/${f}.sql`), 'utf8')).join('\n');
   await db.exec(sql); await db.exec(sql); // chạy hai lần để chắc là chạy lại được
   const user = async () => { const id = randomUUID(); await db.query('insert into auth.users values ($1)', [id]); return id; };
   const as = (uid, q, p = []) => db.transaction(async tx => { await tx.query("select set_config('app.uid', $1, true)", [uid ?? '']); await tx.exec(`set local role ${uid ? 'authenticated' : 'anon'}`); return (await tx.query(q, p)).rows; });

@@ -6,7 +6,7 @@ const HOST = 'https://trhucutenrmzaziikgpp.supabase.co', KEY = 'sb_publishable_k
 // Cùng một mã nguồn cho hai trang: / là của con, /ba-me/ là của ba mẹ
 export const PARENT = document.documentElement.dataset.view === 'parent', ROOT = new URL('..', import.meta.url).href, HOME = ROOT + 'ba-me/';
 const SLOT = PARENT ? 'sync-bm' : 'sync';
-export const blank = () => ({ auth: null, label: '', kids: {}, watch: {}, drop: [], at: 0 });
+export const blank = () => ({ auth: null, pin: null, label: '', kids: {}, watch: {}, drop: [], at: 0 });
 export let S = blank();
 export const load = async () => { S = { ...blank(), ...await DB.readSync(SLOT) }; if (!PARENT && S.mode === 'parent') await move(); };
 // Bản 26/12/2026 để ba mẹ dùng chung trang với con: chuyển kết nối cũ sang trang ba mẹ
@@ -56,6 +56,20 @@ export const syncKid = async (get, k) => {
   save(); return changed;
 };
 export const flushDrop = async () => { for (const id of [...S.drop]) { try { await rpc('kid_delete', { k: id }); } catch (e) { if (e.message !== 'no_access') throw e; } S.drop = S.drop.filter(x => x !== id); delete S.kids[id]; save(); } };
+
+/* ---------- Mã PIN của ba mẹ, chỉ nằm trên máy của bé ---------- */
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const hash = async (pin, salt) => { const e = new TextEncoder(), key = await crypto.subtle.importKey('raw', e.encode(pin), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode(salt), iterations: 100000 }, key, 256)); };
+export const setPin = async pin => { const salt = crypto.randomUUID(); S.pin = { salt, h: await hash(pin, salt), bad: 0, till: 0 }; await save(); };
+export const pinWait = () => Math.max(0, Math.ceil((S.pin.till - Date.now()) / 6e4)); // số phút còn bị khóa
+// Sai 5 lần thì khóa 5 phút, sai tiếp mỗi lần khóa lâu gấp đôi, tối đa một ngày
+export const checkPin = async pin => { const p = S.pin; if (pinWait()) return false; const ok = await hash(pin, p.salt) === p.h; p.bad = ok ? 0 : p.bad + 1; p.till = p.bad >= 5 ? Date.now() + Math.min(1440, 5 * 2 ** (p.bad - 5)) * 6e4 : 0; await save(); return ok; };
+// Quên PIN: ba mẹ đã nối tạo mã "Mời người lớn khác" trên điện thoại. Máy chủ trả own_device nghĩa là mã đúng của bé trên máy này.
+export const proveParent = async c => {
+  try { const x = await rpc('code_use', { c, who: 'Máy của con' }); await rpc('my_kids', { after_ver: {} }).then(l => Promise.all(l.filter(k => k.id === x.kid).flatMap(k => (k.guardians ?? []).filter(g => g.me).map(g => rpc('guardian_out', { k: k.id, p: g.id }))))); }
+  catch (e) { if (e.message === 'own_device') return; throw e; }
+  throw new Error('bad_code'); // mã của nhà khác: đã rút ra, không tính
+};
 
 /* ---------- Máy của ba mẹ ---------- */
 export const pull = async () => {

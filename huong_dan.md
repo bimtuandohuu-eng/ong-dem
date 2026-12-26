@@ -37,6 +37,13 @@ Cách duy nhất để chuyển sang máy khác là Cài đặt > Lưu bản sao
 - Thử trên máy: `test/gia_lap.mjs` (máy chủ giả), `test/quyen.test.mjs` (phân quyền). Cả hai cần PGlite, xem đầu tệp.
 - **Không đưa khóa secret, service_role hay mật khẩu cơ sở dữ liệu vào kho này.**
 
+- Mã PIN của ba mẹ: chỉ lưu trên máy của bé (`sync.pin`, đã băm). Các việc cần PIN đi qua `guard()` trong `js/app.js`. Quên PIN: nhập mã "Mời người lớn khác" từ điện thoại ba mẹ đã nối.
+
+## Bản chép Google Sheet
+- `supabase/02_sheet.sql`: tạo khóa chỉ đọc cho Sheet. Mỗi lần chạy là đổi khóa. `sheet/`: mã Apps Script gắn trong Sheet, đẩy bằng `clasp push` (`.clasp.json` không đưa lên GitHub).
+- Chép một chiều khoảng 2 đến 3 giờ sáng, ghi lại toàn bộ. Máy chủ lỗi hoặc bỗng trống thì giữ bản cũ. Trang ẩn `Gốc` giữ dữ liệu nguyên dạng để khôi phục; chưa có công cụ khôi phục tự động.
+- Khóa nằm trong Script Properties của Sheet, không ghi vào kho này. Thử: `test/sheet.test.mjs`.
+
 ## Hướng dẫn sử dụng
 Nằm ngay trong app: nút dấu hỏi ở mỗi trang, hoặc Cài đặt > Hướng dẫn sử dụng. **Đổi chức năng nào thì sửa luôn mục đó trong `js/guide.js`.**
 
