@@ -3,10 +3,15 @@
 import * as C from './core.js';
 import * as DB from './store.js';
 const HOST = 'https://trhucutenrmzaziikgpp.supabase.co', KEY = 'sb_publishable_k0foVaq36ncG8TIpHuiDug_pSnsSjB0';
-export const blank = () => ({ auth: null, mode: '', label: '', kids: {}, watch: {}, drop: [], at: 0 });
+// Cùng một mã nguồn cho hai trang: / là của con, /ba-me/ là của ba mẹ
+export const PARENT = document.documentElement.dataset.view === 'parent', ROOT = new URL('..', import.meta.url).href, HOME = ROOT + 'ba-me/';
+const SLOT = PARENT ? 'sync-bm' : 'sync';
+export const blank = () => ({ auth: null, label: '', kids: {}, watch: {}, drop: [], at: 0 });
 export let S = blank();
-export const load = async () => { S = { ...blank(), ...await DB.readSync() }; };
-export const save = () => DB.writeSync(structuredClone(S)).catch(() => {});
+export const load = async () => { S = { ...blank(), ...await DB.readSync(SLOT) }; if (!PARENT && S.mode === 'parent') await move(); };
+// Bản 26/12/2026 để ba mẹ dùng chung trang với con: chuyển kết nối cũ sang trang ba mẹ
+const move = async () => { const { mode, watch, ...kid } = S; if (!await DB.readSync('sync-bm')) await DB.writeSync('sync-bm', { ...blank(), auth: S.auth, label: S.label, watch }); S = { ...blank(), ...(Object.keys(S.kids).length ? kid : {}) }; await save(); location.replace(HOME); };
+export const save = () => DB.writeSync(SLOT, structuredClone(S)).catch(() => {});
 
 const MSG = { no_access: 'Kết nối này không còn hiệu lực.', wait: 'Cần chờ đủ 24 giờ, hoặc nhờ người đã nối đồng ý.', too_many: 'Đã đủ số lượng cho phép.', bad_data: 'Thông tin chưa đúng.', bad_code: 'Mã không đúng hoặc đã hết hạn. Tạo mã mới trên máy của bé.', slow_down: 'Nhập sai nhiều lần quá. Thử lại sau một giờ.', own_device: 'Đây là máy của bé. Nhập mã trên điện thoại của ba mẹ.', offline: 'Chưa có mạng. Thử lại sau.', off: 'Máy chủ chưa bật kết nối. Báo người quản trị.' };
 export const explain = e => MSG[e.message] ?? 'Chưa kết nối được. Thử lại sau.';
@@ -71,11 +76,11 @@ export const view = id => {
 };
 
 /* ---------- Mã QR ---------- */
-export const link = code => `${location.origin}${location.pathname}#noi=${code}`;
+export const link = code => `${HOME}#noi=${code}`;
 export const readCode = s => /^[A-Z2-9]{6}$/.exec((/#noi=(\w+)/.exec(s)?.[1] ?? s).trim().toUpperCase())?.[0] ?? '';
 export const qr = async text => { const { default: make } = await import('../vendor/qrcode.js'), q = make(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true }); };
 export const scanner = async (video, found) => {
-  if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/jsqr.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = ROOT + 'vendor/jsqr.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
   const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
   video.srcObject = stream; await video.play().catch(() => {});
   const t = setInterval(() => {

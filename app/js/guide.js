@@ -47,17 +47,21 @@ export const GUIDE = {
     ['Hồ sơ mật', 'Chuyện lạ có thật về loài vật hoặc vũ trụ. Cậu tự chọn hồ sơ muốn mở.'],
     ['Căn cứ hay Vũ trụ', 'Đổi lúc nào cũng được. Mỗi nơi có 6 hồ sơ riêng, hồ sơ đã mở vẫn còn.'],
   ]],
-  parent: ['Bố mẹ', 'App để con tự ghi bài và tự xếp giờ. Bố mẹ chỉ cần đặt giới hạn và thỉnh thoảng cùng con xem lại lịch tuần.', [
+  parent: ['Bố mẹ', 'Phần này để bố mẹ đọc, về các cài đặt trên máy của con.', [
     ['Số phút tự học tối đa', 'Khi vượt mức, app nhắc con dời bớt bài hoặc nghỉ. App không khóa máy và không chặn con học tiếp.'],
     ['Lên lớp mới', 'Đổi danh sách môn theo lớp. Thời khóa biểu cũ vẫn giữ nguyên, bố mẹ cùng con sửa lại.'],
     ['Nhiều bé chung một máy', 'Bấm Thêm người chơi trong Cài đặt. Mỗi bé có lịch và nhiệm vụ riêng, nhưng không có mật khẩu nên các bé xem được của nhau.'],
-    ['Theo dõi trên điện thoại', 'Trên máy của con: Cài đặt, Kết nối ba mẹ. Trên điện thoại: mở app, chọn Tôi là ba mẹ rồi quét mã. Ba, mẹ hoặc ông bà đều nối được, một người theo dõi được nhiều bé.'],
+    ['Kết nối ba mẹ', 'Vào Cài đặt, bấm Kết nối ba mẹ để tạo mã. Ba mẹ theo dõi trên một trang riêng ở điện thoại của mình, không dùng trang của con. Nên tự tay làm bước này.'],
+    ['Ai đang theo dõi', 'Cũng ở Kết nối ba mẹ, xem tên từng người đã nối. Thấy người lạ thì bấm Ngừng kết nối rồi nối lại.'],
+    ['Có bản mới', 'Khi hiện thông báo Ong Đêm có bản mới, bấm Cập nhật. Dữ liệu của con vẫn giữ nguyên.'],
+  ]],
+  watch: ['Theo dõi con', 'Con tự ghi bài và tự xếp giờ. Ba mẹ xem tình trạng, nhắc và khen đúng lúc.', [
+    ['Nối với con', 'Trên máy của con: Cài đặt, Kết nối ba mẹ. Trên điện thoại này: Nhập hoặc quét mã. Một người theo dõi được nhiều bé. Người thứ hai cần người nối trước đồng ý.'],
     ['Cần chú ý', 'Bài quá hạn và bài mai nộp mà chưa xếp giờ luôn nằm trên cùng, để ba mẹ chỉ cần liếc qua.'],
     ['Nhắc, khen, đã xem', 'Ba mẹ đều thấy ai đã nhắc và lúc nào. Mỗi bài chỉ nhắc được một lần trong 3 giờ, tính chung cả nhà. Con thấy lời nhắn khi mở app, chưa có thông báo ngoài màn hình.'],
     ['Thêm bài cô giao', 'Bài hiện ngay trong danh sách của con. Con tự xếp giờ và tự đánh dấu xong.'],
     ['Điều app không biết', 'App chỉ biết những gì con đánh dấu, không biết bài làm đúng hay đủ. Ba mẹ vẫn nên xem vở.'],
     ['Đổi điện thoại', 'Tạo mã mới trên máy của con rồi nối lại. Người nối trước bấm Đồng ý, hoặc chờ 24 giờ rồi duyệt trên máy của con.'],
-    ['Có bản mới', 'Khi hiện thông báo Ong Đêm có bản mới, bấm Cập nhật. Dữ liệu của con vẫn giữ nguyên.'],
   ]],
   data: ['Dữ liệu', 'Mọi thứ con nhập được lưu ngay trong máy đang dùng. Chỉ khi ba mẹ bật kết nối, một phần mới được gửi lên mạng.', [
     ['Những gì được lưu', 'Tên hoặc biệt danh, lớp, thời khóa biểu, nhiệm vụ, lịch kiểm tra, số phút tập trung và ảnh đã chụp. App tự lưu sau mỗi thao tác.'],

@@ -32,7 +32,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       if (u.pathname === '/auth/v1/token') { const id = JSON.parse(body).refresh_token; return out(200, { access_token: id, refresh_token: id, expires_in: 3600, user: { id } }); }
       if (u.pathname === '/sql') return out(200, (await db.query(body)).rows);
       if (u.pathname.startsWith('/rest/v1/rpc/')) return out(200, await rpc(tok, u.pathname.slice(13).replace(/\W/g, ''), JSON.parse(body)));
-      const f = path.join(root, 'app', u.pathname === '/' ? 'index.html' : u.pathname);
+      const f = path.join(root, 'app', u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname);
       if (!f.startsWith(path.join(root, 'app')) || !existsSync(f)) return out(404);
       let d = readFileSync(f); if (/\.(js|html)$/.test(f)) d = d.toString().replaceAll('https://trhucutenrmzaziikgpp.supabase.co', 'http://' + q.headers.host);
       s.writeHead(200, { 'content-type': MIME[path.extname(f)] ?? 'text/plain', 'cache-control': 'no-store' }); s.end(d);
