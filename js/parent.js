@@ -1,0 +1,38 @@
+// Màn hình của ba mẹ. Chỉ tạo HTML; hành động nằm trong app.js.
+import * as C from './core.js';
+export const ROLES = ['Ba', 'Mẹ', 'Ông', 'Bà', 'Cô chú'];
+export const SAYS = {
+  nhac: ['Con xếp giờ làm bài này nhé.', 'Con làm xong thì nhớ đánh dấu nhé.', 'Có chỗ nào khó, con gọi ba mẹ giúp nhé.'],
+  khen: ['Giỏi lắm!', 'Hôm nay con đã rất cố gắng.', 'Con tự sắp xếp tốt lắm.'],
+};
+// Phân loại một bài: thứ tự này cũng là thứ tự cần chú ý
+export const status = (t, d) => t.done ? 'done' : t.due < d ? 'late' : !C.planOf(t, d) && t.due <= C.addDays(d, 1) ? 'risk' : C.planOf(t, d) ? 'plan' : t.plan ? 'miss' : 'free';
+const NAME = { late: 'Chưa xếp giờ', risk: 'Gấp, chưa xếp giờ', miss: 'Trượt giờ, chưa xếp lại', free: 'Chưa xếp giờ' };
+const clock = s => { const d = new Date(s), t = C.iso(new Date()), i = C.iso(d); return `${C.hm(d)}${i === t ? '' : ' ' + (i === C.addDays(t, -1) ? 'hôm qua' : C.short(i))}`; };
+export const summary = (v, d) => {
+  const all = C.tasksOf(v.D, v.k), of = s => all.filter(t => s.includes(status(t, d))), mon = C.monday(d);
+  return { hot: C.sortTasks(of(['late', 'risk'])), open: C.sortTasks(of(['miss', 'free', 'plan'])), done: C.sortTasks(all.filter(t => t.done && C.iso(new Date(t.done)) >= C.addDays(d, -6))),
+    week: C.DAY.map((_, i) => C.minutes(v.D, v.k, C.addDays(mon, i))), doneWeek: all.filter(t => t.done && C.iso(new Date(t.done)) >= mon).length };
+};
+export const page = ({ views, waits, cur, d, at, h }) => {
+  const { B, I, esc, bee, help, ico } = h, v = views.find(x => x.k.id === cur) ?? views[0];
+  const top = `<div class="row hd"><button type="button" class="av" data-a="psheet" data-v="pset" aria-label="Cài đặt của ba mẹ">${bee(46)}</button><div class="g"><h1>Theo dõi bài tập</h1><p class="sm">${at ? `Cập nhật lúc ${clock(at)}` : C.longDay(d)}</p></div>${help('parent')}</div>`;
+  const wait = waits ? `<div class="card"><b>Đang chờ duyệt</b><p class="sm">Người đã nối trước với bé cần mở app và bấm Đồng ý. Nếu người đó mất máy, sau 24 giờ có thể duyệt trên máy của bé.</p></div>` : '';
+  if (!v) return `${top}${wait}<div class="card"><h3>${waits ? 'Nối thêm bé khác' : 'Nối với máy của bé'}</h3><ol class="steps"><li>Trên máy của bé, mở Cài đặt và bấm Kết nối ba mẹ.</li><li>Quét mã hiện ra, hoặc nhập 6 ký tự.</li></ol>${B('psheet', 'join', 'Nhập hoặc quét mã', 'btn v w')}</div>${B('pexit', '', 'Đây là máy của bé', 'link')}`;
+  const s = summary(v, d), k = v.k, asks = v.w.guardians.filter(g => !g.active), exams = C.testsOf(v.D, k, d).slice(0, 4), max = Math.max(k.limit, ...s.week);
+  const note = (t, kind) => v.w.notes.findLast(n => n.task === t.id && n.kind === kind);
+  const row = t => {
+    const st = status(t, d), p = C.planOf(t, d), n = note(t, 'nhac'), fresh = n && Date.now() - new Date(n.at) < 108e5, praise = note(t, 'khen'), seen = note(t, 'xem');
+    const log = t.done ? [seen && `${esc(seen.label)} đã xem`, praise && `${esc(praise.label)} đã khen`] : [n && `${esc(n.label)} đã nhắc lúc ${clock(n.at)}${n.seen_at ? ', con đã đọc' : ''}`];
+    return `<li class="hw">${ico(t.s, k)}<div class="g txt"><b>${esc(t.t)}</b><span class="sm">${t.done ? `Xong lúc ${clock(t.done)}` : `<span class="${st === 'late' || st === 'risk' ? 'late' : ''}">${C.dueText(t.due, d)}</span>, ${t.min} phút`}${t.by ? `, ${esc(t.by)} thêm` : ''}</span><span class="sm">${t.done ? '' : p ? `Sẽ làm ${C.dayName(p.d, d)} lúc ${p.s}` : NAME[st]}</span>${log.filter(Boolean).map(x => `<span class="sm ok">${x}</span>`).join('')}</div>
+    <div class="acts">${t.done ? (seen ? '' : B('pnote', `xem|${t.id}`, 'Đã xem', 'chip')) + (praise ? '' : B('psay', `khen|${t.id}`, 'Khen', 'chip')) : fresh ? '' : B('psay', `nhac|${t.id}`, 'Nhắc', 'chip')}</div></li>`;
+  };
+  const box = (t, list, none) => list.length || none ? `<div class="card"><h3>${t}${list.length ? `, ${list.length}` : ''}</h3>${list.length ? `<ul>${list.map(row).join('')}</ul>` : `<p class="sm">${none}</p>`}</div>` : '';
+  return `${top}${views.length > 1 ? `<div class="tags gap">${views.map(x => { const n = summary(x, d).hot.length; return B('pkid', x.k.id, `${esc(x.k.name)}${n ? `, ${n} việc gấp` : ''}`, 'chip', `aria-pressed="${x === v}"`); }).join('')}</div>` : `<h2 class="gap">${esc(k.name)}, lớp ${k.grade}</h2>`}${wait}
+  ${asks.map(g => `<div class="card"><b>${esc(g.label)} muốn theo dõi ${esc(k.name)}</b><p class="sm">Chỉ đồng ý khi bạn biết chắc người này là ai.</p><div class="row foot">${B('pok', `${k.id}|${g.id}`, 'Đồng ý', 'btn v')}${B('pno', `${k.id}|${g.id}`, 'Từ chối', 'btn n')}</div></div>`).join('')}
+  <div class="two"><div>${box('Cần chú ý', s.hot, 'Không có bài nào quá hạn hay sát hạn mà chưa xếp giờ.')}${box('Chưa xong', s.open)}${box('Xong trong 7 ngày qua', s.done)}</div>
+  <div>${B('psheet', 'padd', 'Thêm bài cô giao', 'btn w gap')}
+  <div class="card"><h3>Tuần này</h3><p>Xong ${s.doneWeek} bài, tập trung ${s.week.reduce((a, b) => a + b, 0)} phút.</p><div class="bars">${s.week.map((m, i) => `<div><small>${m || ''}</small><i style="height:${Math.round(m / max * 70)}px"></i><span class="${C.addDays(C.monday(d), i) === d ? 'now' : ''}">${C.DAY[i]}</span></div>`).join('')}</div><p class="sm">Mức tối đa đã đặt: ${k.limit} phút mỗi ngày.</p></div>
+  ${exams.length ? `<div class="card"><h3>Sắp kiểm tra</h3><ul>${exams.map(e => `<li class="hw">${ico(e.s, k)}<div class="g txt"><b>${esc(C.subject(k, e.s)[0])}${e.t ? ', ' + esc(e.t) : ''}</b><span class="sm">${C.longDay(e.due)}${e.split ? ', đã chia buổi ôn' : ''}</span></div></li>`).join('')}</ul></div>` : ''}
+  <p class="sm">Máy của ${esc(k.name)} gửi dữ liệu lần cuối lúc ${clock(v.w.seen)}. App chỉ biết những gì con tự đánh dấu.</p></div></div>`;
+};

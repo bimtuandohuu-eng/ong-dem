@@ -11,6 +11,9 @@ const run = async (store, mode, fn) => {
 };
 export const read = () => run('doc', 'readonly', s => s.get('main'));
 export const write = d => run('doc', 'readwrite', s => s.put(d, 'main'));
+// Trạng thái kết nối để riêng, không lẫn vào bản sao lưu vì có khóa đăng nhập
+export const readSync = () => run('doc', 'readonly', s => s.get('sync'));
+export const writeSync = o => run('doc', 'readwrite', s => s.put(o, 'sync'));
 export const getPix = id => run('pix', 'readonly', s => s.get(id));
 export const putPix = (id, url) => run('pix', 'readwrite', s => s.put(url, id));
 export const delPix = id => run('pix', 'readwrite', s => s.delete(id));
