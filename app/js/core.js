@@ -47,7 +47,7 @@ export const newKid = (name, grade, theme) => ({
 });
 export const newTask = (kid, f, t = f.t, min = f.min) => ({
   id: uid(), kid, s: f.s, t: t.trim(), due: f.due, min, plan: null, done: null, foc: false, feel: '',
-  link: f.link || '', photo: f.photo || '', made: f.made || '', u: Date.now(), x: 0,
+  link: f.link || '', photo: f.photo || '', made: f.made || '', by: '', u: Date.now(), x: 0,
 });
 // Bài dài được chia thành các phần tối đa 30 phút
 export const makeTasks = (kid, f) => {
@@ -139,12 +139,12 @@ export const clean = o => {
     const known = s => s in SUB || custom.some(c => c.id === s), card = v => A(v).filter(i => Number.isInteger(i) && i >= 0 && i < 6);
     return { ...b, id: S(k.id, 60), limit: N(k.limit, 30, 180, b.limit), times: times.length ? times : b.times, slots: slots.length ? slots : b.slots, custom,
       tt: map(k.tt, /^[0-6]-\d{1,2}$/, known), busy: map(k.busy, /^[0-6]-\d\d:\d\d$/, Boolean), cards: { gar: card(k.cards?.gar), spa: card(k.cards?.spa) },
-      cap: DATE(k.cap), bag: { d: DATE(k.bag?.d), got: A(k.bag?.got).map(x => S(x, 60)) }, photo: S(k.photo, 60), u: N(k.u, 0, 9e15, 0) };
+      cap: DATE(k.cap), bag: { d: DATE(k.bag?.d), got: A(k.bag?.got).map(x => S(x, 60)) }, photo: S(k.photo, 60), u: N(k.u, 0, 9e15, 0), ...(/^[0-9a-f-]{36}$/.test(k.cloud) && { cloud: k.cloud }) };
   });
   const own = r => D.kids.some(k => k.id === r?.kid) && S(r.id);
   D.tasks = A(o.tasks).filter(t => own(t) && S(t.t) && DATE(t.due)).map(t => ({ id: S(t.id, 60), kid: t.kid, s: S(t.s, 60), t: S(t.t, 80), due: t.due, min: N(t.min, 5, 60, 15),
     plan: DATE(t.plan?.d) && TIME(t.plan?.s) ? { d: t.plan.d, s: t.plan.s } : null, done: S(t.done, 30) || null, foc: !!t.foc, feel: ['de', 'vua', 'kho'].includes(t.feel) ? t.feel : '',
-    link: safeLink(t.link), photo: S(t.photo, 60), made: DATE(t.made), u: N(t.u, 0, 9e15, 0), x: t.x ? 1 : 0 }));
+    link: safeLink(t.link), photo: S(t.photo, 60), made: DATE(t.made), by: S(t.by, 20), u: N(t.u, 0, 9e15, 0), x: t.x ? 1 : 0 }));
   D.tests = A(o.tests).filter(t => own(t) && DATE(t.due)).map(t => ({ id: S(t.id, 60), kid: t.kid, s: S(t.s, 60), t: S(t.t, 40), due: t.due, split: !!t.split, u: N(t.u, 0, 9e15, 0), x: t.x ? 1 : 0 }));
   D.focus = A(o.focus).filter(f => own(f) && DATE(f.day)).map(f => ({ id: S(f.id, 60), kid: f.kid, task: S(f.task, 60), day: f.day, min: N(f.min, 0, 180, 0), u: N(f.u, 0, 9e15, 0) }));
   D.cur = D.kids.some(k => k.id === o.cur) ? o.cur : D.kids[0]?.id ?? null;

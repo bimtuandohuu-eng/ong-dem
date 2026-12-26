@@ -22,8 +22,15 @@ Phần "Dành cho bố mẹ" giữ giọng bình thường.
 
 ## Dữ liệu lưu ở đâu
 Nằm trong kho IndexedDB tên `ong-cham` của trình duyệt trên từng máy: ngăn `doc` giữ một bản ghi chứa tên, lịch, nhiệm vụ, kiểm tra, phút tập trung; ngăn `pix` giữ ảnh đã thu nhỏ.
-App không gửi dữ liệu này lên GitHub hay máy chủ nào. Trên iPad, Safari và biểu tượng ngoài màn hình chính là hai kho riêng.
+Chưa bật Kết nối ba mẹ thì không có gì rời khỏi máy. Trên iPad, Safari và biểu tượng ngoài màn hình chính là hai kho riêng.
 Cách duy nhất để chuyển sang máy khác là Cài đặt > Lưu bản sao, rồi Khôi phục (thay toàn bộ dữ liệu ở máy nhận).
+
+## Kết nối ba mẹ (Supabase)
+- `supabase/01_ba_me.sql`: bảng và phân quyền, dán vào SQL Editor rồi chạy, chạy lại được. Phải bật Anonymous sign-ins trong Authentication.
+- `js/cloud.js`: đồng bộ (bản ghi có `u` lớn hơn thắng), mã nối, quét mã. `js/parent.js`: màn hình ba mẹ. Trạng thái và khóa đăng nhập nằm ở bản ghi `sync` trong ngăn `doc`, không vào bản sao lưu.
+- Không ai đọc ghi thẳng vào bảng; mọi việc qua hàm có kiểm tra quyền. Ảnh, cảm nhận sau trận và hồ sơ mật không gửi lên mạng.
+- Thử trên máy: `test/gia_lap.mjs` (máy chủ giả), `test/quyen.test.mjs` (phân quyền). Cả hai cần PGlite, xem đầu tệp.
+- **Không đưa khóa secret, service_role hay mật khẩu cơ sở dữ liệu vào kho này.**
 
 ## Hướng dẫn sử dụng
 Nằm ngay trong app: nút dấu hỏi ở mỗi trang, hoặc Cài đặt > Hướng dẫn sử dụng. **Đổi chức năng nào thì sửa luôn mục đó trong `js/guide.js`.**
