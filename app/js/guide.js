@@ -1,20 +1,22 @@
 // Nội dung trang Hướng dẫn. Mỗi mục: [tên trên nút, để làm gì, [[chức năng, giải thích], ...]].
-// Phần của bé dùng giọng Ong Đêm; hai mục cuối dành cho bố mẹ nên dùng giọng bình thường.
+// Phần của bé dùng giọng Ong Đêm; hai mục cuối dành cho ba mẹ nên dùng giọng bình thường.
 export const GUIDE = {
   start: ['Bắt đầu', 'Tôi giúp cậu nhớ bài được giao, tự chọn giờ làm, và biết lúc nào xong để nghỉ. Mở vài giây, xem việc, rồi cất máy.', [
+    ['Lần đầu', 'Nhập tên, chọn màu của cậu, rồi nạp thời khóa biểu. Có sẵn lịch mẫu để dùng rồi sửa lại cho đúng.'],
     ['1. Tan học: nhận nhiệm vụ', 'Chạm môn có bài về nhà rồi ghi lại. Ghi ngay thì tối khỏi phải nhớ.'],
     ['2. Lên lịch', 'Đặt từng nhiệm vụ vào một giờ trống. Có giờ rồi thì dễ bắt tay vào làm hơn.'],
-    ['3. Vào trận', 'Bấm nút tam giác đỏ, chọn số phút, cất máy sang bên và làm bài.'],
+    ['3. Vào trận', 'Bấm nút tam giác, chọn số phút, cất máy sang bên và làm bài.'],
     ['4. Buổi tối: soạn cặp', 'Đánh dấu từng món cho ngày mai để khỏi quên sách vở.'],
     ['Cần xem lại', 'Mỗi trang có nút dấu hỏi, bấm vào là tới đúng phần của trang đó.'],
   ]],
   home: ['Hôm nay', 'Trang này trả lời một câu: bây giờ làm gì?', [
-    ['Thẻ đỏ lớn', 'Chỉ hiện một việc nên làm ngay, đổi theo giờ trong ngày. Cậu không phải nghĩ xem bắt đầu từ đâu.'],
-    ['Nhiệm vụ hôm nay', 'Gồm bài phải nộp hôm nay hoặc ngày mai, bài quá hạn và bài cậu đã xếp vào hôm nay. Chạm ô vuông khi xong, chạm nút đỏ để vào trận, chạm tên bài để sửa.'],
+    ['Thẻ lớn trên cùng', 'Chỉ hiện một việc nên làm ngay, đổi theo giờ trong ngày. Cậu không phải nghĩ xem bắt đầu từ đâu.'],
+    ['Nhiệm vụ hôm nay', 'Gồm bài phải nộp hôm nay hoặc ngày mai, bài quá hạn và bài cậu đã xếp vào hôm nay. Chạm ô vuông khi xong, chạm nút tam giác để vào trận, chạm tên bài để sửa.'],
     ['Vòng số phút', 'Số phút cậu đã tập trung hôm nay so với mức tối đa. Đủ rồi thì nghỉ.'],
     ['Lịch lớp ngày tới, Soạn cặp', 'Cho biết ngày học tới có môn gì và cần mang gì.'],
     ['Thẻ boss', 'Bài kiểm tra gần nhất, để cậu ôn sớm chứ không dồn vào tối cuối.'],
-    ['Hình Ong Đêm ở góc trên', 'Đổi người chơi và mở Cài đặt.'],
+    ['Nút Cài đặt ở góc trên bên phải', 'Đổi tên, đổi màu, đổi người chơi và kết nối ba mẹ. Chạm hình Ong Đêm cũng mở được.'],
+    ['Chấm vàng ở nút Hôm nay', 'Ba mẹ vừa nhắn cho cậu.'],
   ]],
   cal: ['Lịch', 'Nơi cậu tự quyết định giờ học của mình. Có ba phần: Tự học, Trên lớp và Kiểm tra.', [
     ['Tự học: xếp giờ', 'Chạm một nhiệm vụ rồi chạm ô đang sáng, hoặc kéo thả. Chỉ những ngày trước hạn chót mới sáng. Chạm nhiệm vụ đã xếp để lấy ra.'],
@@ -27,7 +29,7 @@ export const GUIDE = {
     ['Kiểm tra: chia 3 buổi ôn', 'Tạo ba nhiệm vụ ôn, mỗi buổi 30 phút. Sau đó cậu xếp từng buổi vào lịch.'],
   ]],
   hw: ['Nhiệm vụ', 'Toàn bộ bài được giao nằm ở một chỗ, bài gần hạn nhất đứng trên cùng.', [
-    ['Nút dấu cộng đỏ', 'Thêm nhiệm vụ từ bất kỳ trang nào.'],
+    ['Nút dấu cộng', 'Thêm nhiệm vụ từ bất kỳ trang nào.'],
     ['Hạn chót', 'Tôi gợi ý tiết học tới của môn đó. Cô giao ngày khác thì cậu chọn lại.'],
     ['Mất khoảng bao lâu', 'Tập ước lượng thời gian. Bài dài hơn 30 phút được chia thành nhiều phần cho đỡ ngợp.'],
     ['Thêm tài liệu', 'Dán đường dẫn bài đọc hoặc chụp đề bài. Lúc vào trận là có sẵn để xem.'],
@@ -54,23 +56,25 @@ export const GUIDE = {
     ['Hồ sơ mật', 'Chuyện lạ có thật về loài vật hoặc vũ trụ. Cậu tự chọn hồ sơ muốn mở.'],
     ['Căn cứ hay Vũ trụ', 'Đổi lúc nào cũng được. Mỗi nơi có 6 hồ sơ riêng, hồ sơ đã mở vẫn còn.'],
   ]],
-  parent: ['Bố mẹ', 'Phần này để bố mẹ đọc, về các cài đặt trên máy của con.', [
+  parent: ['Ba mẹ', 'Phần này để ba mẹ đọc, về các cài đặt trên máy của con. Mở bằng nút Cài đặt ở góc trên bên phải trang Hôm nay.', [
     ['Số phút tự học tối đa', 'Khi vượt mức, app nhắc con dời bớt bài hoặc nghỉ. App không khóa máy và không chặn con học tiếp.'],
-    ['Lên lớp mới', 'Đổi danh sách môn theo lớp. Thời khóa biểu cũ vẫn giữ nguyên, bố mẹ cùng con sửa lại.'],
+    ['Lên lớp mới', 'Đổi danh sách môn theo lớp. Thời khóa biểu cũ vẫn giữ nguyên, ba mẹ cùng con sửa lại.'],
     ['Nhiều bé chung một máy', 'Bấm Thêm người chơi trong Cài đặt. Mỗi bé có lịch và nhiệm vụ riêng, nhưng không có mật khẩu nên các bé xem được của nhau.'],
-    ['Kết nối ba mẹ', 'Vào Cài đặt, bấm Kết nối ba mẹ để tạo mã. Ba mẹ theo dõi trên một trang riêng ở điện thoại của mình, không dùng trang của con. Lần đầu cần đặt mã PIN 4 số, nên ba mẹ tự tay làm bước này.'],
-    ['Mã PIN của ba mẹ', 'Cần khi tạo mã, đồng ý người mới, ngừng kết nối, xóa bé hoặc khôi phục bản sao trên máy đã kết nối. Nhập sai 5 lần thì khóa 5 phút. Quên thì bấm Quên mã PIN và lấy mã từ điện thoại của ba mẹ.'],
+    ['Kết nối ba mẹ', '1. Trên máy của con: Cài đặt, Kết nối ba mẹ, tạo mã nối 6 ký tự. 2. Trên điện thoại: mở Ong Đêm Ba Mẹ (ong xanh), bấm Nhập hoặc quét mã. 3. Máy của con mời đặt mật khẩu 4 số, ba mẹ tự nhập. Mỗi bé cần nối một lần.'],
+    ['Ba loại mã, đừng nhầm', 'Mã nối: 6 ký tự, hiện trên máy của con, nhập vào điện thoại, dùng một lần. Mật khẩu: 4 số do ba mẹ đặt, chỉ nhập trên máy của con. Mã nhóm: 6 ký tự, dùng để vào nhóm lớp.'],
+    ['Mật khẩu 4 số', 'App hỏi khi thêm người theo dõi, ngừng kết nối, đổi số phút học hoặc lớp, khôi phục và xóa. Nhập sai 5 lần thì khóa 5 phút. Quên thì mở Ong Đêm Ba Mẹ trên điện thoại, vào Cài đặt, bấm Quên mật khẩu máy con để lấy mã đặt lại.'],
     ['Ai đang theo dõi', 'Cũng ở Kết nối ba mẹ, xem tên từng người đã nối. Thấy người lạ thì bấm Ngừng kết nối rồi nối lại.'],
     ['Có bản mới', 'Khi hiện thông báo Ong Đêm có bản mới, bấm Cập nhật. Dữ liệu của con vẫn giữ nguyên.'],
   ]],
   watch: ['Theo dõi con', 'Con tự ghi bài và tự xếp giờ. Ba mẹ xem tình trạng, nhắc và khen đúng lúc.', [
-    ['Nối với con', 'Trên máy của con: Cài đặt, Kết nối ba mẹ. Trên điện thoại này: Nhập hoặc quét mã. Một người theo dõi được nhiều bé. Người thứ hai cần người nối trước đồng ý.'],
+    ['Nối với con', 'Trên máy của con: bấm Cài đặt ở góc trên, Kết nối ba mẹ, tạo mã nối. Trên điện thoại này: Nhập hoặc quét mã. Mã nối có 6 ký tự, khác với mật khẩu 4 số chỉ dùng trên máy của con. Một người theo dõi được nhiều bé. Người thứ hai cần người nối trước đồng ý.'],
     ['Cần chú ý', 'Bài quá hạn và bài mai nộp mà chưa xếp giờ luôn nằm trên cùng, để ba mẹ chỉ cần liếc qua.'],
     ['Nhắc, khen, đã xem', 'Ba mẹ đều thấy ai đã nhắc và lúc nào. Mỗi bài chỉ nhắc được một lần trong 3 giờ, tính chung cả nhà. Con thấy lời nhắn khi mở app, chưa có thông báo ngoài màn hình.'],
     ['Thêm bài cô giao', 'Bài hiện ngay trong danh sách của con. Con tự xếp giờ và tự đánh dấu xong.'],
     ['Nhóm lớp', 'Tạo nhóm rồi gửi mã cho các nhà khác, hoặc vào nhóm bằng mã. Mỗi nhà mới cần một phụ huynh trong nhóm đồng ý. Người lập nhóm đưa được nhà khác ra. Các con chia sẻ bài và gửi câu có sẵn, không nhắn tự do.'],
     ['Việc chung của ba mẹ', 'Ghi họp phụ huynh, đóng góp, đồ cần mang cho cả nhóm. Các con không thấy. Việc qua ngày sẽ tự ẩn.'],
     ['Điều app không biết', 'App chỉ biết những gì con đánh dấu, không biết bài làm đúng hay đủ. Ba mẹ vẫn nên xem vở.'],
+    ['Quên mật khẩu trên máy con', 'Bấm Cài đặt ở góc trên, chọn Quên mật khẩu máy con, rồi nhập 6 ký tự hiện ra vào máy của con.'],
     ['Đổi điện thoại', 'Tạo mã mới trên máy của con rồi nối lại. Người nối trước bấm Đồng ý, hoặc chờ 24 giờ rồi duyệt trên máy của con.'],
   ]],
   data: ['Dữ liệu', 'Mọi thứ con nhập được lưu ngay trong máy đang dùng. Chỉ khi ba mẹ bật kết nối, một phần mới được gửi lên mạng.', [
@@ -80,8 +84,8 @@ export const GUIDE = {
     ['Ngừng kết nối', 'Dữ liệu của bé trên mạng bị xóa, dữ liệu trong máy vẫn còn.'],
     ['Mỗi máy một kho riêng', 'Chưa kết nối thì nhập trên iPad, điện thoại không thấy. Trên iPad, Safari và biểu tượng ngoài màn hình chính cũng là hai kho riêng, nên hãy thêm biểu tượng trước rồi mới nhập.'],
     ['Khi nào có thể mất', 'Xóa biểu tượng app, chỉ mở bằng Safari rồi bỏ lâu không vào (Safari có thể tự dọn), xóa dữ liệu trang web, dùng chế độ duyệt riêng tư, hoặc máy hỏng, máy bị cài lại.'],
-    ['Lưu bản sao', 'Mở Cài đặt, bấm Lưu bản sao, cất tệp vào Tệp hoặc Drive, nên làm mỗi tuần một lần. Tệp có cả ảnh và không có mật khẩu, vì vậy đừng gửi vào nhóm chung.'],
-    ['Khôi phục hoặc chuyển máy', 'Mở Cài đặt trên máy mới, bấm Khôi phục và chọn tệp. Tệp sẽ thay toàn bộ dữ liệu đang có trên máy đó.'],
+    ['Lưu bản sao', 'Trên máy của con, mở Cài đặt, vào Phút học, lớp, sao lưu, xóa, bấm Lưu bản sao, cất tệp vào Tệp hoặc Drive, nên làm mỗi tuần một lần. Tệp có cả ảnh và không có mật khẩu, vì vậy đừng gửi vào nhóm chung.'],
+    ['Khôi phục hoặc chuyển máy', 'Trên máy mới, ở trang nhập tên có dòng Khôi phục ở đây. Máy đã dùng rồi thì vào Cài đặt, Phút học, lớp, sao lưu, xóa, bấm Khôi phục. Tệp sẽ thay toàn bộ dữ liệu đang có trên máy đó.'],
     ['Trên mạng có gì', 'GitHub chỉ giữ bản thân ứng dụng, không có dữ liệu của con. Dữ liệu đã bật kết nối nằm ở Supabase, và mỗi đêm được chép vào một Google Sheet riêng của người quản trị. App tải kiểu chữ từ Google.'],
   ]],
 };

@@ -13,7 +13,7 @@ export const load = async () => { S = { ...blank(), ...await DB.readSync(SLOT) }
 const move = async () => { const { mode, watch, ...kid } = S; if (!await DB.readSync('sync-bm')) await DB.writeSync('sync-bm', { ...blank(), auth: S.auth, label: S.label, watch }); S = { ...blank(), ...(Object.keys(S.kids).length ? kid : {}) }; await save(); location.replace(HOME); };
 export const save = () => DB.writeSync(SLOT, structuredClone(S)).catch(() => {});
 
-const MSG = { no_access: 'Kết nối này không còn hiệu lực.', wait: 'Cần chờ đủ 24 giờ, hoặc nhờ người đã nối đồng ý.', too_many: 'Đã đủ số lượng cho phép.', bad_class_code: 'Mã không đúng hoặc đã hết hạn. Hỏi người mời mã mới.', in_class: 'Bé đã ở trong một nhóm lớp. Rời nhóm cũ trước đã.', no_class: 'Bé không còn trong nhóm này.', bad_data: 'Thông tin chưa đúng.', bad_code: 'Mã không đúng hoặc đã hết hạn. Tạo mã mới trên máy của bé.', slow_down: 'Nhập sai nhiều lần quá. Thử lại sau một giờ.', own_device: 'Đây là máy của bé. Nhập mã trên điện thoại của ba mẹ.', offline: 'Chưa có mạng. Thử lại sau.', off: 'Máy chủ chưa bật kết nối. Báo người quản trị.' };
+const MSG = { no_access: 'Kết nối này không còn hiệu lực.', wait: 'Cần chờ đủ 24 giờ, hoặc nhờ người đã nối đồng ý.', too_many: 'Đã đủ số lượng cho phép.', bad_class_code: 'Mã không đúng hoặc đã hết hạn. Hỏi người mời mã mới.', in_class: 'Bé đã ở trong một nhóm lớp. Rời nhóm cũ trước đã.', no_class: 'Bé không còn trong nhóm này.', bad_data: 'Thông tin chưa đúng.', bad_code: 'Mã nối không đúng hoặc đã hết hạn. Tạo mã mới trên máy của bé. Mã nhóm lớp thì nhập ở mục Nhóm lớp.', slow_down: 'Nhập sai nhiều lần quá. Thử lại sau một giờ.', own_device: 'Đây là máy của bé. Nhập mã nối trên điện thoại của ba mẹ.', offline: 'Chưa có mạng. Thử lại sau.', off: 'Máy chủ chưa bật kết nối. Báo người quản trị.' };
 export const explain = e => MSG[e.message] ?? 'Chưa kết nối được. Thử lại sau.';
 const post = async (path, body, token) => {
   let r; try { r = await fetch(HOST + path, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) }); } catch { throw new Error('offline'); }
@@ -34,7 +34,7 @@ export const rpc = async (fn, args = {}, create = false) => {
 
 /* ---------- Máy của bé ---------- */
 const KINDS = { task: 'tasks', test: 'tests', focus: 'focus' };
-const profile = k => ({ name: k.name, grade: k.grade, theme: k.theme, limit: k.limit, tt: k.tt, times: k.times, slots: k.slots, busy: k.busy, custom: k.custom });
+const profile = k => ({ name: k.name, grade: k.grade, theme: k.theme, color: k.color, limit: k.limit, tt: k.tt, times: k.times, slots: k.slots, busy: k.busy, custom: k.custom });
 const strip = ({ kid, photo, feel, ...r }) => r; // ảnh và cảm nhận ở lại trong máy của bé
 const one = (kid, i) => C.clean({ v: 1, kids: [kid], [KINDS[i.kind]]: [{ ...i.data, id: i.id, kid: kid.id, u: i.u }] })[KINDS[i.kind]][0];
 export const state = k => k.cloud ? S.kids[k.cloud] ??= { sent: {}, ver: 0, guardians: [], notes: [], seen: [] } : null;
@@ -72,14 +72,14 @@ const syncClass = async (get, k, st) => {
 };
 export const flushDrop = async () => { for (const id of [...S.drop]) { try { await rpc('kid_delete', { k: id }); } catch (e) { if (e.message !== 'no_access') throw e; } S.drop = S.drop.filter(x => x !== id); delete S.kids[id]; save(); } };
 
-/* ---------- Mã PIN của ba mẹ, chỉ nằm trên máy của bé ---------- */
+/* ---------- Mật khẩu 4 số của ba mẹ, chỉ nằm trên máy của bé ---------- */
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const hash = async (pin, salt) => { const e = new TextEncoder(), key = await crypto.subtle.importKey('raw', e.encode(pin), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode(salt), iterations: 100000 }, key, 256)); };
 export const setPin = async pin => { const salt = crypto.randomUUID(); S.pin = { salt, h: await hash(pin, salt), bad: 0, till: 0 }; await save(); };
 export const pinWait = () => Math.max(0, Math.ceil((S.pin.till - Date.now()) / 6e4)); // số phút còn bị khóa
 // Sai 5 lần thì khóa 5 phút, sai tiếp mỗi lần khóa lâu gấp đôi, tối đa một ngày
 export const checkPin = async pin => { const p = S.pin; if (pinWait()) return false; const ok = await hash(pin, p.salt) === p.h; p.bad = ok ? 0 : p.bad + 1; p.till = p.bad >= 5 ? Date.now() + Math.min(1440, 5 * 2 ** (p.bad - 5)) * 6e4 : 0; await save(); return ok; };
-// Quên PIN: ba mẹ đã nối tạo mã "Mời người lớn khác" trên điện thoại. Máy chủ trả own_device nghĩa là mã đúng của bé trên máy này.
+// Quên mật khẩu: ba mẹ đã nối bấm "Quên mật khẩu máy con" trên điện thoại để lấy mã. Máy chủ trả own_device nghĩa là mã đúng của bé trên máy này.
 export const proveParent = async c => {
   try { const x = await rpc('code_use', { c, who: 'Máy của con' }); await rpc('my_kids', { after_ver: {} }).then(l => Promise.all(l.filter(k => k.id === x.kid).flatMap(k => (k.guardians ?? []).filter(g => g.me).map(g => rpc('guardian_out', { k: k.id, p: g.id }))))); }
   catch (e) { if (e.message === 'own_device') return; throw e; }

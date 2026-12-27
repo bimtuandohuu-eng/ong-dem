@@ -23,7 +23,7 @@ Phần "Dành cho bố mẹ" giữ giọng bình thường.
 ## Dữ liệu lưu ở đâu
 Nằm trong kho IndexedDB tên `ong-cham` của trình duyệt trên từng máy: ngăn `doc` giữ một bản ghi chứa tên, lịch, nhiệm vụ, kiểm tra, phút tập trung; ngăn `pix` giữ ảnh đã thu nhỏ.
 Chưa bật Kết nối ba mẹ thì không có gì rời khỏi máy. Trên iPad, Safari và biểu tượng ngoài màn hình chính là hai kho riêng.
-Cách duy nhất để chuyển sang máy khác là Cài đặt > Lưu bản sao, rồi Khôi phục (thay toàn bộ dữ liệu ở máy nhận).
+Cách duy nhất để chuyển sang máy khác là Cài đặt > Phút học, lớp, sao lưu, xóa > Lưu bản sao, rồi Khôi phục (thay toàn bộ dữ liệu ở máy nhận).
 
 ## Hai trang riêng (26/12/2026)
 - Con: `/ong-dem/` (nền tối). Ba mẹ: `/ong-dem/ba-me/` (nền sáng, biểu tượng xanh), tệp ở `app/ba-me/`. Chung mã nguồn, phân biệt bằng `data-view="parent"` trên thẻ html.
@@ -37,7 +37,9 @@ Cách duy nhất để chuyển sang máy khác là Cài đặt > Lưu bản sao
 - Thử trên máy: `test/gia_lap.mjs` (máy chủ giả), `test/quyen.test.mjs` (phân quyền). Cả hai cần PGlite, xem đầu tệp.
 - **Không đưa khóa secret, service_role hay mật khẩu cơ sở dữ liệu vào kho này.**
 
-- Mã PIN của ba mẹ: chỉ lưu trên máy của bé (`sync.pin`, đã băm). Các việc cần PIN đi qua `guard()` trong `js/app.js`. Quên PIN: nhập mã "Mời người lớn khác" từ điện thoại ba mẹ đã nối.
+- **Mật khẩu 4 số** của ba mẹ: chỉ lưu trên máy của bé (`sync.pin`, đã băm). Đặt ngay sau khi ba mẹ đầu tiên nối xong (`watchCode`), các việc cần nó đi qua `guard()` trong `js/app.js`. Quên thì nhập mã "Quên mật khẩu máy con" từ điện thoại đã nối.
+- Đừng gọi lẫn: **mã nối** (6 ký tự, dùng một lần), **mật khẩu** (4 số, chỉ trên máy con), **mã nhóm** (6 ký tự, vào nhóm lớp).
+- Màu của bé: `COLORS` trong `core.js`, các sắc đi kèm ở `[data-c=...]` trong `app.css`. App không lưu giới tính, chỉ lưu màu.
 
 ## Bản chép Google Sheet
 - `supabase/02_sheet.sql`: tạo khóa chỉ đọc cho Sheet. Mỗi lần chạy là đổi khóa. `sheet/`: mã Apps Script gắn trong Sheet, đẩy bằng `clasp push` (`.clasp.json` không đưa lên GitHub).
@@ -54,5 +56,5 @@ Cách duy nhất để chuyển sang máy khác là Cài đặt > Lưu bản sao
 Nằm ngay trong app: nút dấu hỏi ở mỗi trang, hoặc Cài đặt > Hướng dẫn sử dụng. **Đổi chức năng nào thì sửa luôn mục đó trong `js/guide.js`.**
 
 ## Đưa bản mới lên mạng
-Địa chỉ: https://bimtuandohuu-eng.github.io/ong-dem/ (nhánh `gh-pages` chỉ chứa thư mục `app/`).
+Địa chỉ mới: https://ong-dem.github.io/ (kho `ong-dem/ong-dem.github.io`, chỉ chứa nội dung thư mục `app/`). Địa chỉ cũ hiện trang `chuyen_dia_chi/` (nhánh `gh-pages` của kho này).
 Sửa xong: tăng số `V` trong `app/sw.js`, commit, rồi chạy `git push` và `git subtree push --prefix app origin gh-pages`.

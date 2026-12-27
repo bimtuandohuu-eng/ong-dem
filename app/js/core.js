@@ -39,8 +39,10 @@ export const dueText = (d, today) => diff(today, d) < 0 ? `Quá hạn từ ${sho
 /* ---------- Tạo mới ---------- */
 export const uid = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 export const blank = () => ({ v: 1, cur: null, kids: [], tasks: [], tests: [], focus: [], run: null });
-export const newKid = (name, grade, theme) => ({
-  id: uid(), name, grade, theme, limit: grade < 6 ? 60 : 90,
+// Màu của từng bé: [tên, màu chính]. Các sắc đậm nhạt đi kèm nằm trong app.css
+export const COLORS = { do: ['Đỏ lửa', '#d91e30'], xanh: ['Xanh thép', '#1f6fe0'], hong: ['Hồng tím', '#cf2a86'], la: ['Xanh rừng', '#17804a'] };
+export const newKid = (name, grade, theme, color = 'do') => ({
+  id: uid(), name, grade, theme, color, limit: grade < 6 ? 60 : 90,
   times: grade < 6 ? ['07:30', '08:10', '09:10', '09:50', '14:00', '14:40', '15:30'] : ['07:00', '07:50', '08:50', '09:40', '10:30'],
   slots: ['17:00', '17:30', '19:00', '19:30', '20:00', '20:30'],
   tt: {}, busy: {}, custom: [], cards: { gar: [], spa: [] }, cap: '', bag: { d: '', got: [] }, photo: '', u: Date.now(),
@@ -135,7 +137,7 @@ export const clean = o => {
   if (!o || o.v !== 1 || !Array.isArray(o.kids)) throw new Error('Tệp này không phải bản sao lưu của Ong Đêm.');
   const D = blank();
   D.kids = o.kids.filter(k => S(k?.id) && S(k?.name)).map(k => {
-    const b = newKid(S(k.name, 20), N(k.grade, 1, 9, 4), k.theme === 'spa' ? 'spa' : 'gar'), times = A(k.times).filter(TIME), slots = A(k.slots).filter(TIME);
+    const b = newKid(S(k.name, 20), N(k.grade, 1, 9, 4), k.theme === 'spa' ? 'spa' : 'gar', Object.hasOwn(COLORS, k.color) ? k.color : 'do'), times = A(k.times).filter(TIME), slots = A(k.slots).filter(TIME);
     const custom = A(k.custom).filter(c => /^c_[\w-]+$/.test(c?.id) && S(c.n)).map(c => ({ id: c.id, n: S(c.n, 20) }));
     const known = s => s in SUB || custom.some(c => c.id === s), card = v => A(v).filter(i => Number.isInteger(i) && i >= 0 && i < 6);
     return { ...b, id: S(k.id, 60), limit: N(k.limit, 30, 180, b.limit), times: times.length ? times : b.times, slots: slots.length ? slots : b.slots, custom,
