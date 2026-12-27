@@ -58,3 +58,10 @@ Nằm ngay trong app: nút dấu hỏi ở mỗi trang, hoặc Cài đặt > Hư
 ## Đưa bản mới lên mạng
 Địa chỉ mới: https://nha-app.github.io/ong-dem/ (kho `nha-app/ong-dem`, chỉ chứa nội dung thư mục `app/`). Địa chỉ cũ hiện trang `chuyen_dia_chi/` (nhánh `gh-pages` của kho này).
 Sửa xong: tăng số `V` trong `app/sw.js`, commit, rồi chạy `git push` và `git subtree push --prefix app origin gh-pages`.
+
+## Bản 15: môn học, quét, hành trình
+- Tên môn: `kid.names` đè lên tên trong `SUB`, môn tự thêm ở `kid.custom`. Luôn lấy tên qua `C.subject`.
+- Quét: `js/scan.js`, chạy trong máy bằng Tesseract (tiếng Việt) và pdf.js, thư viện ở `app/vendor/ocr/`. Service worker chỉ tải khi quét lần đầu, giữ ở kho `ong-cham-ocr-1`; đổi thư viện thì đổi số này. pdf.js phải giữ `isEvalSupported: false`. Chữ viết tay đọc kém. Không dùng `(?<=)` vì iPadOS 15 không hiểu.
+- Nội dung bài (`note`) tối đa 700 ký tự vì máy chủ nhận mỗi mục dưới 4000 byte.
+- Hành trình: `js/story.js`. Điểm tính lại từ dữ liệu, không lưu riêng. `kid.story[vùng]` là dãy lựa chọn 0 hoặc 1, độ dài là số chương đã đọc. Đổi thứ tự chương thì hỏng truyện đang đọc.
+- Kết quả kiểm tra: `lv`, `score`, `learn` trong bản ghi `tests`; ba mẹ xem được, nhóm lớp thì không.

@@ -80,3 +80,40 @@ test('lịch mẫu đủ số tiết theo chương trình', () => {
   assert.deepEqual(count(4), { hd: 3, toan: 5, tv: 7, anh: 4, kh: 2, sd: 2, td: 2, tin: 1, nhac: 1, dd: 1, mt: 1, cn: 1 });
   assert.deepEqual(count(6), { hd: 3, toan: 4, van: 4, anh: 3, khtn: 4, sd: 3, tin: 1, td: 2, cd: 1, nhac: 1, mt: 1, cn: 1, c_gddp: 1 });
 });
+
+/* ---------- Môn, kiểm tra, quét, hành trình ---------- */
+const R = await import('../app/js/scan.js'), X = await import('../app/js/story.js');
+test('đổi tên môn áp dụng mọi nơi và giữ được qua sao lưu', () => {
+  const k = C.newKid('A', 4, 'gar'); k.names.tv = 'Văn cô Lan'; k.names.xx = 'rác'; k.story.gar = [1, 0, 7];
+  const D = C.blank(); D.kids = [k]; D.cur = k.id; D.tests = [{ ...C.newTest(k.id, { s: 'tv', t: 'Bài 1', kd: 'gk', due: '2026-12-01', note: 'x'.repeat(900) }), lv: 'tot', score: 8.5, learn: 'Đọc kĩ' }, { ...C.newTest(k.id, { s: 'toan', due: '2026-12-02' }), lv: 'zz', score: 99 }];
+  const o = C.clean(JSON.parse(JSON.stringify(D))), q = o.kids[0];
+  assert.equal(C.subject(q, 'tv')[0], 'Văn cô Lan'); assert.equal(q.names.xx, undefined); assert.deepEqual(q.story, { gar: [1, 0, 0], spa: [] });
+  assert.equal(C.testName(o.tests[0]), 'Giữa kì, Bài 1'); assert.equal(o.tests[0].note.length, 700); assert.equal(o.tests[0].score, 8.5); assert.equal(o.tests[1].lv, ''); assert.equal(o.tests[1].score, null);
+  const old = C.clean({ v: 1, kids: [{ id: 'a', name: 'Cũ', grade: 6 }], tests: [{ id: 't', kid: 'a', s: 'toan', due: '2026-12-02' }] }); assert.deepEqual(old.kids[0].story, { gar: [], spa: [] }); assert.equal(old.tests[0].lv, '');
+});
+test('tách chữ quét thành bài và lịch kiểm tra', () => {
+  const k = C.newKid('A', 6, 'gar'), d = '2026-12-28'; // thứ Hai
+  const a = R.readItems('TRƯỜNG THCS ABC\nLịch kiểm tra cuối kì 1\nToán: thứ Tư 6/1/2027\nNgữ văn - ngày 7 tháng 1\nTiếng Anh: 8/1\nPhụ huynh kí tên', k, d);
+  assert.deepEqual(a.map(x => [x.kind, x.s, x.due]), [['test', 'toan', '2027-01-06'], ['test', 'van', '2027-01-07'], ['test', 'anh', '2027-01-08']]);
+  const b = R.readItems('Bài tập về nhà\n1. Toán: Làm bài 3/4 trang 52, nộp thứ Năm\nNgữ văn:\n- Soạn bài Thạch Sanh\n- Học thuộc ghi nhớ trang 20\nKiểm tra 15 phút Tiếng Anh ngày mai', k, d);
+  assert.deepEqual(b.map(x => [x.kind, x.s, x.t]), [['task', 'toan', 'Làm bài 3/4 trang 52'], ['task', 'van', 'Soạn bài Thạch Sanh'], ['task', 'van', 'Học thuộc ghi nhớ trang 20'], ['test', 'anh', b[3].t]]);
+  assert.equal(b[0].due, '2026-12-31'); assert.equal(b[3].due, '2026-12-29'); assert.equal(b[3].kd, 'p15');
+  assert.equal(R.findDate('32/13', d), null); assert.equal(R.findDate('bài 5/6', d), null); assert.equal(R.findDate('nộp 30/12', d).d, '2026-12-30');
+  assert.equal(R.readItems('', k, d).length, 0);
+});
+test('điểm hành trình: thưởng việc học, có giới hạn, kết quả kém không bị trừ', () => {
+  const k = C.newKid('A', 4, 'gar'), D = C.blank(), d = '2026-12-28', at = d + 'T12:00:00'; D.kids = [k];
+  const mk = (due, plan) => ({ ...C.newTask(k.id, { s: 'toan', t: 'x', due, min: 15 }), done: new Date(at).toISOString(), plan });
+  assert.equal(X.taskGain(mk(d, { d, s: '19:00' })), 20); assert.equal(X.taskGain(mk('2026-12-20', null)), 10);
+  D.tasks = Array.from({ length: 9 }, () => mk(d, null)); assert.equal(X.points(D, k, d).task, 60);
+  D.focus = [{ id: 'f', kid: k.id, day: d, min: 500, u: 1 }]; assert.equal(X.points(D, k, d).foc, 12);
+  const t1 = { ...C.newTest(k.id, { s: 'toan', due: '2026-12-01' }), lv: 'chua', score: 4 }, t2 = { ...C.newTest(k.id, { s: 'toan', due: '2026-12-20' }), lv: 'chua', score: 6, learn: 'a' };
+  const sum = a => a.reduce((n, x) => n + x[1], 0); assert.equal(sum(X.testGain(t1, [t1, t2])), 15); assert.equal(sum(X.testGain(t2, [t1, t2])), 40);
+  D.tests = [t1, t2]; assert.equal(X.points(D, k, d).total, 60 + 12 + 55);
+});
+test('chương mở theo thứ tự, lựa chọn hiện ở chương sau', () => {
+  const k = C.newKid('Bin', 4, 'spa'); let r = X.road(k, 0); assert.equal(r.ready, true); k.story.spa.push(1); r = X.road(k, 59); assert.equal(r.ready, false); assert.equal(r.need, 1); assert.equal(X.road(k, 60).ready, true);
+  assert.equal(X.chapter(k, 1).text[0], X.STORY.spa.list[0].pick[1][1]); assert.ok(X.chapter(k, 0).text.join(' ').includes('Bin'));
+  k.story.spa = Array(10).fill(0); assert.equal(X.road(k, 0).end, true);
+  for (const s of Object.values(X.STORY)) { assert.equal(s.list.length, 10); s.list.forEach((c, i) => { for (const p of c.pick ?? []) assert.equal(p.length, 2); assert.equal(!!c.pick, i < 9); }); }
+});

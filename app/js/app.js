@@ -5,6 +5,8 @@ import { GUIDE } from './guide.js';
 import * as N from './cloud.js';
 import * as P from './parent.js';
 import * as L from './lop.js';
+import * as X from './story.js';
+import * as R from './scan.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -33,7 +35,7 @@ const seg = (a, list, cur) => `<div class="seg">${list.map(([v, n]) => B(a, v, n
 const item = t => {
   const d = today(), p = C.planOf(t, d);
   return `<li class="hw ${t.done ? 'on' : ''}">${B('done', t.id, `<i>${t.done ? I('ok', 19) : ''}</i>`, 'ck', `aria-pressed="${!!t.done}" aria-label="Đã xong ${esc(t.t)}"`)}${ico(t.s)}
-  <button type="button" class="g txt" data-a="edit" data-v="${esc(t.id)}"><b>${esc(t.t)}</b><span class="sm">${t.done ? 'Đã hạ' : `<span class="${t.due <= d ? 'late' : ''}">${C.dueText(t.due, d)}</span>, ${t.min} phút`}${t.link || t.photo ? ', có tài liệu' : ''}${t.by ? `, ${esc(t.by)} thêm` : ''}</span>${t.done ? '' : `<span class="sm">${p ? `Vào trận ${C.dayName(p.d, d)} lúc ${p.s}` : t.plan ? 'Trượt giờ rồi, lên lịch lại' : 'Chưa lên lịch'}</span>`}</button>
+  <button type="button" class="g txt" data-a="edit" data-v="${esc(t.id)}"><b>${esc(t.t)}</b><span class="sm">${t.done ? 'Đã hạ' : `<span class="${t.due <= d ? 'late' : ''}">${C.dueText(t.due, d)}</span>, ${t.min} phút`}${t.link || t.photo || t.note ? ', có tài liệu' : ''}${t.by ? `, ${esc(t.by)} thêm` : ''}</span>${t.done ? '' : `<span class="sm">${p ? `Vào trận ${C.dayName(p.d, d)} lúc ${p.s}` : t.plan ? 'Trượt giờ rồi, lên lịch lại' : 'Chưa lên lịch'}</span>`}</button>
   ${t.done ? '' : B('mode', t.id, I('play', 22), 'pl', `aria-label="Bắt đầu học ${esc(t.t)}"`)}</li>`;
 };
 const ring = (v, m) => { const c = 2 * Math.PI * 30; return `<svg width="76" height="76" viewBox="0 0 88 88" role="img" aria-label="${v} trên ${m} phút"><circle cx="44" cy="44" r="41" fill="#271c2c" stroke="#4b3a50" stroke-width="2.5"/><circle cx="44" cy="44" r="30" fill="none" stroke="var(--red)" stroke-width="13" stroke-dasharray="${Math.min(1, v / m) * c} ${c}" transform="rotate(-90 44 44)"/><circle cx="44" cy="44" r="24" fill="#0e0a11" stroke="#4b3a50" stroke-width="2.5"/><text x="44" y="51" text-anchor="middle" font-family="Anton,sans-serif" font-size="20" fill="#f6eee6">${v}</text></svg>`; };
@@ -65,28 +67,33 @@ const pages = {
   home() {
     const k = K(), d = today(), all = tasks(), m = C.minutes(D, k, d), next = C.nextSchoolDay(k, d);
     const list = C.sortTasks(all.filter(t => t.done ? C.iso(new Date(t.done)) === d : t.due <= C.addDays(d, 1) || C.planOf(t, d)?.d === d));
-    const exam = C.testsOf(D, k, d)[0];
-    return `<div class="row hd"><button type="button" class="av" data-a="sheet" data-v="kids" aria-label="Đổi bạn hoặc cài đặt">${bee(46)}</button><div class="g"><h1>${esc(k.name)}, sẵn sàng chưa?</h1><p class="sm">${C.longDay(d)}</p></div><span class="pill cnt">${I(T().i, 20)}${bloom()} ${T().one}</span>${gear('sheet', 'kids')}${help('home')}</div>
-    ${mail()}<div class="two"><div>${hero()}${L.fresh(cls(), d).length ? B('goclass', '', `<span class="g"><b>Lớp vừa chia sẻ ${L.fresh(cls(), d).length} bài</b><span class="sm">Xem và nhận những bài cậu chưa có</span></span>`, 'card row wide') : ''}<div class="card"><h3>Nhiệm vụ hôm nay</h3>${list.length ? `<ul>${list.map(item).join('')}</ul>` : '<p class="sm">Hôm nay chưa có nhiệm vụ nào.</p>'}</div></div>
+    const exam = C.testsOf(D, k, d)[0], p = X.points(D, k, d), r = X.road(k, p.total), rate = C.pastTests(D, k, d).find(t => !t.lv && C.diff(t.due, d) <= 14);
+    return `<div class="row hd"><button type="button" class="av" data-a="sheet" data-v="kids" aria-label="Đổi bạn hoặc cài đặt">${bee(46)}</button><div class="g"><h1>${esc(k.name)}, sẵn sàng chưa?</h1><p class="sm">${C.longDay(d)}</p></div><span class="pill cnt">${I('star', 20)}${p.total} điểm</span>${gear('sheet', 'kids')}${help('home')}</div>
+    ${mail()}<div class="two"><div>${hero()}${r.ready ? B('chap', r.read, `${I(X.STORY[k.theme].list[r.read].i, 34)}<span class="g"><b>Chương ${r.read + 1}: ${esc(X.STORY[k.theme].list[r.read].t)}</b><span class="sm">Đã mở. Đọc tiếp hành trình của cậu</span></span>`, 'card row wide mail') : ''}${rate ? B('result', rate.id, `${I('flag', 34)}<span class="g"><b>Boss ${esc(sub(rate.s)[0])} đã qua</b><span class="sm">Kết quả thế nào? Ghi lại để nhận điểm</span></span>`, 'card row wide') : ''}${L.fresh(cls(), d).length ? B('goclass', '', `<span class="g"><b>Lớp vừa chia sẻ ${L.fresh(cls(), d).length} bài</b><span class="sm">Xem và nhận những bài cậu chưa có</span></span>`, 'card row wide') : ''}<div class="card"><h3>Nhiệm vụ hôm nay</h3>${list.length ? `<ul>${list.map(item).join('')}</ul>` : '<p class="sm">Hôm nay chưa có nhiệm vụ nào.</p>'}</div></div>
     <div>${B('tab', 'gar', garden(), 'scene', `aria-label="Mở ${T().me}"`)}
     <div class="card row">${ring(m, k.limit)}<div class="g"><b>${m} trên ${k.limit} phút</b><p class="sm">${m >= k.limit ? 'Đủ rồi. Rút lui, nghỉ ngơi!' : 'Tập trung hôm nay'}</p></div></div>
     ${next ? `<div class="card"><h3>${C.dayName(next, d).replace(/^./, c => c.toUpperCase())} ở lớp</h3><div class="tags">${C.lessons(k, next).map(s => `<span class="pill" style="background:${sub(s)[1]}">${esc(sub(s)[0])}</span>`).join('')}</div>${B('sheet', 'bag', `<span class="row">${I('bag', 24)}Soạn cặp</span>`, 'btn n')}</div>` : ''}
-    ${exam ? `<button type="button" class="card row wide" data-a="gotest">${I('skull', 36)}<span class="g"><b>Boss ${esc(sub(exam.s)[0])}: bài kiểm tra</b><span class="sm">${C.dayName(exam.due, d)}</span></span></button>` : ''}</div></div>`;
+    ${exam ? `<button type="button" class="card row wide" data-a="gotest">${I('skull', 36)}<span class="g"><b>Boss ${esc(sub(exam.s)[0])}: ${esc(C.testName(exam) || 'bài kiểm tra')}</b><span class="sm">${C.dayName(exam.due, d)}</span></span></button>` : ''}</div></div>`;
   },
   cal() {
     const body = { self: calSelf, class: calClass, test: calTest }[V.cal]();
-    return `<div class="row hd"><h1 class="g">Kế hoạch tác chiến</h1>${V.cal === 'self' ? B('print', '', `<span class="row">${I('print', 24)}In tuần này</span>`, 'btn n') : ''}${help('cal')}</div>${seg('cal', [['self', 'Tự học'], ['class', 'Trên lớp'], ['test', 'Kiểm tra']], V.cal)}${body}`;
+    return `<div class="row hd"><h1 class="g">Kế hoạch tác chiến</h1>${V.cal === 'self' ? B('print', '', `<span class="row">${I('print', 24)}In tuần này</span>`, 'btn n') : ''}${help('cal')}</div>${seg('cal', [['self', 'Tự học'], ['class', 'Trên lớp'], ['test', 'Kiểm tra']], V.cal)}${body}<div class="row foot">${B('sheet', 'subs', `<span class="row">${I('edit', 22)}Sửa tên môn học</span>`, 'chip')}</div>`;
   },
   hw() {
     const c = cls(), tabs = c ? seg('hwtab', [['mine', 'Của tôi'], ['cls', `Lớp ${esc(c.name)}`]], V.hw === 'cls' ? 'cls' : 'mine') : '';
     if (c && V.hw === 'cls') return `<div class="row hd"><h1 class="g">Bài của cả lớp</h1>${help('cls')}</div>${tabs}${L.kidPage(c, K(), today(), H)}`;
     const all = C.sortTasks(tasks()), open = all.filter(t => !t.done), done = all.filter(t => t.done).slice(0, 20);
-    return `<div class="row hd"><h1 class="g">${open.length ? `Còn ${open.length} nhiệm vụ` : 'Sạch nhiệm vụ'}</h1>${help('hw')}</div>${tabs}${open.length ? `<div class="card"><ul>${open.map(item).join('')}</ul></div>` : say('Có nhiệm vụ mới thì bấm dấu cộng, tôi ghi lại.')}${done.length ? `<h3 class="t">Vừa hạ xong</h3><div class="card"><ul>${done.map(item).join('')}</ul></div>` : ''}`;
+    return `<div class="row hd"><h1 class="g">${open.length ? `Còn ${open.length} nhiệm vụ` : 'Sạch nhiệm vụ'}</h1>${B('scandoc', '', `<span class="row">${I('cam', 22)}Quét bài</span>`, 'btn n')}${help('hw')}</div>${tabs}${open.length ? `<div class="card"><ul>${open.map(item).join('')}</ul></div>` : say('Có nhiệm vụ mới thì bấm dấu cộng, tôi ghi lại.')}${done.length ? `<h3 class="t">Vừa hạ xong</h3><div class="card"><ul>${done.map(item).join('')}</ul></div>` : ''}`;
   },
   gar() {
-    const k = K(), t = T(), got = k.cards[k.theme], j = Math.max(0, C.jar(D, k)), full = got.length === t.f.length;
-    return `<div class="row hd"><h1 class="g">${t.me}</h1><div class="tags">${['gar', 'spa'].map(x => chip('theme', x, I(TH[x].i, 22) + TH[x].n, k.theme === x)).join('')}</div>${help('gar')}</div>
-    <div class="two"><div><div class="scene">${garden()}</div><p class="sm gap">Lên lịch một nhiệm vụ là dựng được ${k.theme === 'spa' ? 'quỹ đạo' : 'cột đèn'}. Hạ xong thì ${k.theme === 'spa' ? 'hành tinh hiện ra' : 'đèn sáng, bóng tối lùi lại'}. Nghỉ một ngày không mất gì cả.</p></div>
+    const k = K(), t = T(), d = today(), got = k.cards[k.theme], j = Math.max(0, C.jar(D, k)), full = got.length === t.f.length, p = X.points(D, k, d), r = X.road(k, p.total), s = X.STORY[k.theme], g = X.log(D, k), last = r.read ? X.NEED[r.read - 1] : 0;
+    return `<div class="row hd"><h1 class="g">${s.name}</h1><div class="tags">${['gar', 'spa'].map(x => chip('theme', x, I(TH[x].i, 22) + TH[x].n, k.theme === x)).join('')}</div>${help('gar')}</div>
+    <div class="two"><div><div class="scene">${X.mapArt(k, r, I, bee)}</div>
+    <div class="card"><h3>${r.end ? 'Cậu đã đi hết hành trình' : `Chương ${r.read + 1}: ${esc(s.list[r.read].t)}`}</h3>${r.end ? `<p class="sm">Thử sang ${TH[k.theme === 'gar' ? 'spa' : 'gar'].n} xem, bên đó có câu chuyện khác.</p>` : r.ready ? `<p class="sm">Đủ điểm rồi. Vào đọc xem chuyện gì xảy ra.</p>${B('chap', r.read, 'Đọc chương mới', 'btn v w')}` : `<div class="jar"><i style="width:${Math.max(3, Math.min(100, (p.total - last) / (X.NEED[r.read] - last) * 100))}%"></i></div><p class="sm">Còn ${r.need} điểm nữa là mở. ${r.read ? '' : esc(s.intro)}</p>`}</div></div>
+    <div><div class="card"><h3>${p.total} điểm hành trình</h3><p class="sm gap">Hôm nay được ${p.today} điểm${p.full ? '. Nhiệm vụ đã đủ điểm hôm nay rồi, nghỉ thôi' : ''}.</p><ul class="pts"><li><span>Hạ nhiệm vụ</span><b>${p.task}</b></li><li><span>Tập trung</span><b>${p.foc}</b></li><li><span>Kiểm tra</span><b>${p.test}</b></li></ul>${B('sheet', 'how', 'Cách có điểm', 'chip')}</div>
+    <div class="card"><h3>Nhật ký</h3><p>${g.tasks || g.min || g.tests ? `${esc(k.name)} đã hạ ${g.tasks} nhiệm vụ, tập trung ${g.min} phút${g.tests ? `, vượt ${g.tests} bài kiểm tra` : ''}.${g.top ? ` Đi nhiều nhất cùng môn ${esc(sub(g.top)[0])}.` : ''}` : 'Trang đầu còn trắng. Hạ một nhiệm vụ là có dòng đầu tiên.'}</p></div></div></div>
+    ${r.read ? `<h3 class="t">Những chương đã đọc</h3><div class="tags gap">${s.list.slice(0, r.read).map((c, i) => B('chap', i, I(c.i, 20) + `${i + 1}. ${esc(c.t)}`, 'chip')).join('')}</div>` : ''}
+    <div class="two"><div><h3 class="t">${t.me}</h3><div class="scene">${garden()}</div><p class="sm gap">Lên lịch một nhiệm vụ là dựng được ${k.theme === 'spa' ? 'quỹ đạo' : 'cột đèn'}. Hạ xong thì ${k.theme === 'spa' ? 'hành tinh hiện ra' : 'đèn sáng, bóng tối lùi lại'}. Nghỉ một ngày không mất gì cả.</p></div>
     <div class="card"><h3>${t.jar}</h3><div class="jar"><i style="width:${Math.min(100, j / C.JAR * 100)}%"></i></div><p class="sm">${j} trên ${C.JAR} phút tập trung</p>${B('sheet', 'open', full ? 'Đã giải mã hết' : t.open, 'btn w v', j < C.JAR || full ? 'disabled' : '')}</div></div>
     <h3 class="t">Hồ sơ mật, ${got.length} trên ${t.f.length}</h3>${got.length ? `<div class="fact">${got.map(i => `<div class="card"><b>${t.f[i][0]}</b><p>${t.f[i][1]}</p></div>`).join('')}</div>` : '<p class="sm">Tập trung đủ 60 phút là mở được hồ sơ đầu tiên.</p>'}`;
   },
@@ -98,28 +105,28 @@ const calSelf = () => {
   const over = days.find(d => d >= d0 && C.load(all, d) > k.limit);
   const extra = [...new Set(all.filter(t => t.plan && days.includes(t.plan.d)).map(t => t.plan.s))].filter(s => !k.slots.includes(s));
   const slots = [...k.slots, ...extra].sort();
-  const msg = pk ? `Chọn một ô đang sáng${pk.due > d0 ? `, trước ${C.dayName(pk.due, d0)}` : ''}.` : over ? `${C.FULL[C.dow(over)]} có ${C.load(all, over)} phút, quá tải rồi. Dời bớt đi.` : un.length ? 'Kéo nhiệm vụ vào lịch, hoặc chạm nhiệm vụ rồi chạm ô trống.' : 'Nhiệm vụ nào cũng có giờ. Kế hoạch chuẩn đấy!';
+  const msg = pk ? `Chọn một ô đang sáng${pk.due > d0 ? `, trước ${C.dayName(pk.due, d0)}` : ''}.` : over ? `${C.FULL[C.dow(over)]} có ${C.load(all, over)} phút, quá tải rồi. Dời bớt đi.` : un.length ? 'Chạm một ô trống để chọn việc làm vào giờ đó.' : 'Nhiệm vụ nào cũng có giờ. Kế hoạch chuẩn đấy!';
   return `${say(msg, !pk && over)}${un.length ? `<div class="tags gap">${un.map(t => B('pick', t.id, I(sub(t.s)[2], 20) + `<span>${esc(t.t)}<br><span class="sm">${C.dueText(t.due, d0)}, ${t.min} phút</span></span>`, 'chip', `draggable="true" aria-pressed="${V.pick === t.id}" style="--c:${sub(t.s)[1]}"`)).join('')}</div>` : ''}${weekBar()}
   <div class="scroll" data-s="self"><div class="wk">${head(true)}${slots.map(s => `<span>${s}</span>` + days.map((d, i) => {
     const here = all.filter(t => t.plan?.d === d && t.plan.s === s && (t.done || d >= d0)), busy = k.busy[`${i}-${s}`];
-    if (here.length) return `<div class="stack">${here.map(t => B(t.done ? 'edit' : 'unplan', t.id, (t.done ? I('ok', 16) : '') + `<span>${esc(t.t)}</span>`, `c ${t.done ? 'done' : ''}`, `style="background:${sub(t.s)[1]}" ${t.done ? '' : 'draggable="true"'}`)).join('')}</div>`;
+    if (here.length) return `<div class="stack">${here.map(t => B(t.done ? 'edit' : 'planned', t.id, (t.done ? I('ok', 16) : '') + `<span>${esc(t.t)}</span>`, `c ${t.done ? 'done' : ''}`, `style="background:${sub(t.s)[1]}" ${t.done ? '' : 'draggable="true"'}`)).join('')}</div>`;
     if (busy) return B('busy', `${i}-${s}`, esc(busy), 'c busy');
     if (d < d0 || pk && !C.canPlan(pk, d, d0)) return '<span class="old"></span>';
     return B('place', `${d}|${s}`, pk ? 'Đặt' : '', pk ? 'go' : 'e', `aria-label="${C.FULL[i]} ${s}, trống"`);
   }).join('')).join('')}<span class="l">Phút</span>${days.map(d => { const n = C.load(all, d); return `<span class="l ${n > k.limit ? 'over' : ''}">${n || ''}</span>`; }).join('')}</div></div>
-  <div class="row foot"><p class="sm g">Chạm nhiệm vụ đã xếp để lấy ra.</p>${B('sheet', 'busy', 'Thêm lịch bận', 'chip')}${B('sheet', 'slots', 'Đổi khung giờ', 'chip')}</div>`;
+  <div class="row foot"><p class="sm g">Chạm nhiệm vụ đã xếp để sửa, dời giờ hoặc vào trận.</p>${B('sheet', 'busy', 'Thêm lịch bận', 'chip')}${B('sheet', 'slots', 'Đổi khung giờ', 'chip')}</div>`;
 };
 const calClass = () => {
   const k = K(), p = V.paint, photo = k.photo && V.pix[k.photo], last = Math.max(3, ...Object.keys(k.tt).map(c => +c.split('-')[1]));
   if (k.photo && !photo) loadPix(k.photo);
   return `${p ? `${say(p === 'x' ? 'Chạm vào ô muốn xóa.' : 'Chọn môn, rồi chạm các ô có môn đó.')}<div class="tags gap">${C.subjects(k).map(s => subChip('paint', s, p === s)).join('')}${chip('sheet', 'custom', I('plus2', 18) + 'Môn khác')}${chip('paint', 'x', I('trash', 20) + 'Xóa ô', p === 'x')}</div>` : ''}
   ${p && photo ? `<img class="ref" src="${esc(photo)}" alt="Ảnh thời khóa biểu của lớp">` : ''}
-  <div class="scroll" data-s="class"><div class="wk">${head()}${k.times.slice(0, p ? undefined : last + 1).map((t, i) => `<span>${t}</span>` + C.DAY.map((_, d) => { const s = k.tt[`${d}-${i}`], c = s && sub(s); return p ? B('cell', `${d}-${i}`, c ? esc(c[0]) : '', c ? 'c' : 'e', `${c ? `style="background:${c[1]}"` : ''} aria-label="${C.FULL[d]} ${t}${c ? ', ' + esc(c[0]) : ', trống'}"`) : c ? `<span class="c" style="background:${c[1]}">${esc(c[0])}</span>` : '<span class="old"></span>'; }).join('')).join('')}</div></div>
-  <div class="row foot">${C.hasTT(k) ? '' : B('sample', '', `Dùng lịch mẫu lớp ${k.grade}`, 'btn')}${B('paint', p ? '' : 'toan', p ? 'Xong' : 'Sửa thời khóa biểu', p ? 'btn v' : 'btn')}${p ? B('sheet', 'times', 'Giờ vào tiết', 'chip') + fileBtn('ttphoto', k.photo ? 'Đổi ảnh lịch lớp' : 'Chụp lịch lớp để nhìn theo') : ''}</div>`;
+  <div class="scroll" data-s="class"><div class="wk">${head()}${k.times.slice(0, p ? undefined : last + 1).map((t, i) => `<span>${t}</span>` + C.DAY.map((_, d) => { const s = k.tt[`${d}-${i}`], c = s && sub(s); return B(p ? 'cell' : 'cellopen', `${d}-${i}`, c ? esc(c[0]) : '', c ? 'c' : p || !C.hasTT(k) ? 'e' : 'old', `${c ? `style="background:${c[1]}"` : ''} aria-label="${C.FULL[d]} ${t}${c ? ', ' + esc(c[0]) : ', trống'}"`); }).join('')).join('')}</div></div>
+  <div class="row foot">${C.hasTT(k) ? '' : B('sample', '', `Dùng lịch mẫu lớp ${k.grade}`, 'btn')}${B('paint', p ? '' : 'toan', p ? 'Xong' : C.hasTT(k) ? 'Điền nhiều ô' : 'Thêm thời khóa biểu', p ? 'btn v' : 'btn')}${p ? '' : B('sheet', 'times', 'Giờ vào tiết', 'chip')}${p ? '' : '<p class="sm">Chạm một ô để thêm hoặc đổi môn.</p>'}${p ? B('sheet', 'times', 'Giờ vào tiết', 'chip') + fileBtn('ttphoto', k.photo ? 'Đổi ảnh lịch lớp' : 'Chụp lịch lớp để nhìn theo') : ''}</div>`;
 };
 const calTest = () => {
-  const list = C.testsOf(D, K(), today());
-  return `${list.length ? `<div class="two">${list.map(e => `<div class="card"><div class="row">${ico(e.s)}<div class="g"><b>${esc(sub(e.s)[0])}${e.t ? ', ' + esc(e.t) : ''}</b><p class="sm">${C.longDay(e.due)}</p></div><span class="pill boss">${C.diff(today(), e.due) ? `Còn ${C.diff(today(), e.due)} ngày` : 'Hôm nay'}</span></div><div class="row foot">${B('split', e.id, e.split ? 'Đã chia 3 buổi ôn' : 'Chia 3 buổi ôn', 'btn g', e.split || C.diff(today(), e.due) < 1 ? 'disabled' : '')}${cls() && !e.post ? B('sharetest', e.id, 'Chia sẻ cho lớp', 'chip') : ''}${B('deltest', e.id, I('trash', 22), 'x', 'aria-label="Xóa lịch kiểm tra"')}</div></div>`).join('')}</div>` : say('Chưa có boss nào xuất hiện. Có lịch kiểm tra thì báo tôi.')}${B('sheet', 'test', 'Thêm lịch kiểm tra', 'btn')}`;
+  const d = today(), k = K(), list = C.testsOf(D, k, d), past = C.pastTests(D, k, d).slice(0, 20), name = e => esc(sub(e.s)[0]) + (C.testName(e) ? ', ' + esc(C.testName(e)) : '');
+  return `<div class="row gap foot">${B('sheet', 'test', 'Thêm bài kiểm tra', 'btn v')}${B('scandoc', 'test', `<span class="row">${I('cam', 22)}Quét lịch, đề cương</span>`, 'btn n')}</div>${list.length ? `<div class="two">${list.map(e => `<div class="card"><div class="row">${ico(e.s)}<button type="button" class="g txt" data-a="edittest" data-v="${esc(e.id)}"><b>${name(e)}</b><span class="sm">${C.longDay(e.due)}${e.note ? ', có nội dung ôn' : ''}</span></button><span class="pill boss">${C.diff(d, e.due) ? `Còn ${C.diff(d, e.due)} ngày` : 'Hôm nay'}</span></div><div class="row foot">${B('split', e.id, e.split ? 'Đã chia 3 buổi ôn' : 'Chia 3 buổi ôn', 'btn g', e.split || C.diff(d, e.due) < 1 ? 'disabled' : '')}${C.diff(d, e.due) ? '' : B('result', e.id, 'Ghi kết quả', 'btn v')}${cls() && !e.post ? B('sharetest', e.id, 'Chia sẻ cho lớp', 'chip') : ''}${B('edittest', e.id, I('edit', 22), 'x', 'aria-label="Sửa bài kiểm tra"')}${B('deltest', e.id, I('trash', 22), 'x', 'aria-label="Xóa lịch kiểm tra"')}</div></div>`).join('')}</div>` : say('Chưa có boss nào xuất hiện. Có lịch kiểm tra thì báo tôi.')}${past.length ? `<h3 class="t">Đã qua</h3><div class="card"><ul>${past.map(e => `<li class="hw">${ico(e.s)}<button type="button" class="g txt" data-a="result" data-v="${esc(e.id)}"><b>${name(e)}</b><span class="sm">${C.short(e.due)}${e.learn ? '. Nhớ: ' + esc(e.learn) : ''}</span></button>${B('result', e.id, e.lv ? e.score === null ? C.LV[e.lv] : String(e.score).replace('.', ',') : 'Ghi kết quả', `chip ${e.lv ? '' : 'no'}`)}</li>`).join('')}</ul></div>` : ''}`;
 };
 const fileBtn = (id, text) => `<label class="chip file" for="${id}">${I('cam', 22)}${text}</label><input class="hide" type="file" id="${id}" accept="image/*">`;
 const nav = () => `<nav aria-label="Chính">${[['home', 'Hôm nay', 'home'], ['cal', 'Lịch', 'cal'], ['add'], ['hw', 'Nhiệm vụ', 'list'], ['gar', T().n, T().i]].map(([k, n, i]) => k === 'add' ? B('sheet', 'task', I('plus', 28), 'add', 'aria-label="Thêm nhiệm vụ"') : B('tab', k, I(i, 28) + n, k === 'home' && V.tab !== 'home' && unread().length ? 'new' : '', V.tab === k ? 'aria-current="page"' : '')).join('')}</nav>`;
@@ -129,17 +136,18 @@ const fileRestore = () => '<label class="link" for="restore">Có bản sao lưu?
 
 /* ---------- Bảng nổi ---------- */
 const top = t => `<div class="row gap"><h2 class="g">${t}</h2>${B('close', '', I('x', 22), 'x', 'aria-label="Đóng"')}</div>`;
+const noteBox = f => `<label for="fnote">Nội dung bài</label><textarea id="fnote" data-f="note" rows="${f.note ? 6 : 2}" maxlength="${R.MAXNOTE}" placeholder="Phần cần học, câu hỏi, đề cương">${esc(f.note)}</textarea><div class="row foot">${B('scaninto', '', `${I('cam', 22)}Quét từ ảnh, tệp`, 'chip')}</div>`;
 const err = () => V.sheet.err ? `<p class="late gap" role="alert">${V.sheet.err}</p>` : '';
 const sheets = {
   task(s) {
     const f = s.f, k = K(), d = today(), n = C.nextLesson(k, f.s, d), order = [...new Set([f.s, ...C.lessons(k, d), ...C.subjects(k)])], list = s.all ? C.subjects(k) : order.slice(0, 7);
     const dates = [...new Set([n, C.addDays(d, 1), C.addDays(d, 2), C.addDays(C.monday(d), 7), f.due])].filter(x => x > d || x === f.due).sort();
     const pic = f.photo && V.pix[f.photo]; if (f.photo && !pic) loadPix(f.photo);
-    return `${top(s.id ? 'Sửa nhiệm vụ' : 'Nhiệm vụ mới')}<form novalidate data-form="task"><p class="lb">Môn</p><div class="tags gap">${list.map(q => subChip('fs', q, f.s === q)).join('')}${s.all ? '' : chip('all', '', 'Môn khác…')}</div>
-    <label for="ft">Việc cần làm</label>${s.id ? '' : `<div class="tags">${['Làm bài tập trang ', 'Học thuộc ', 'Chép từ mới ', 'Soạn bài '].map(q => chip('fq', q, q.trim())).join('')}</div>`}<input type="text" id="ft" data-f="t" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Bài 5, trang 99" value="${esc(f.t)}">
+    return `${top(s.id ? 'Sửa nhiệm vụ' : 'Nhiệm vụ mới')}<form novalidate data-form="task"><p class="lb">Môn</p><div class="tags gap">${list.map(q => subChip('fs', q, f.s === q)).join('')}${s.all ? '' : chip('all', '', 'Môn khác…')}${B('sheet', 'subs', I('edit', 18) + 'Sửa môn', 'chip')}</div>
+    <label for="ft">Việc cần làm</label>${s.id ? '' : `<div class="tags">${['Làm bài tập trang ', 'Học thuộc ', 'Chép từ mới ', 'Soạn bài '].map(q => chip('fq', q, q.trim())).join('')}</div>`}<input type="text" id="ft" data-f="t" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Bài 5, trang 99" value="${esc(f.t)}">${s.plan ? `<p class="sm foot">Sẽ làm ${C.dayName(s.plan.d, d)} lúc ${s.plan.s}.</p>` : ''}
     <p class="lb">Hạn chót</p><div class="tags">${dates.map(x => chip('fd', x, C.dayName(x, d).replace(/^./, c => c.toUpperCase()) + (x === n && C.lessons(k, x).includes(f.s) ? `, tiết ${esc(sub(f.s)[0])}` : ''), f.due === x)).join('')}<input type="date" data-f="due" id="fdue" aria-label="Chọn ngày khác" min="${d}" value="${f.due}"></div>
     <p class="lb">Mất khoảng bao lâu?</p><div class="tags">${[...new Set([10, 15, 30, ...(s.id ? [] : [60]), f.min])].sort((a, b) => a - b).map(m => chip('fm', m, `${m} phút`, f.min === m)).join('')}</div>${f.min > 30 && !s.id ? '<p class="sm">Tôi chia thành 2 hiệp, mỗi hiệp 30 phút.</p>' : ''}
-    <details ${f.link || f.photo || s.more ? 'open' : ''}><summary>Thêm tài liệu</summary><label for="fl">Đường dẫn tới truyện, bài đọc</label><input type="url" id="fl" data-f="link" autocomplete="off" placeholder="https://" value="${esc(f.link)}">${pic ? `<img class="ref" src="${esc(pic)}" alt="Ảnh đề bài">` : ''}<div class="row">${fileBtn('fphoto', f.photo ? 'Đổi ảnh' : 'Chụp đề bài')}${f.photo ? B('nophoto', '', 'Bỏ ảnh', 'chip') : ''}</div></details>${err()}${cls() && f.due >= d ? s.id ? find(s.id)?.post ? '<p class="sm foot">Bài này đã có trong nhóm lớp.</p>' : B('sharetask', s.id, 'Chia sẻ cho lớp', 'chip gap2') : `<div class="foot">${chip('fshare', '', 'Chia sẻ cho lớp', f.share)}</div>` : ''}
+    <details ${f.link || f.photo || f.note || s.more ? 'open' : ''}><summary>Thêm nội dung, ảnh, tài liệu</summary>${noteBox(f)}<label for="fl">Đường dẫn tới truyện, bài đọc</label><input type="url" id="fl" data-f="link" autocomplete="off" placeholder="https://" value="${esc(f.link)}">${pic ? `<img class="ref" src="${esc(pic)}" alt="Ảnh đề bài">` : ''}<div class="row">${fileBtn('fphoto', f.photo ? 'Đổi ảnh' : 'Chụp đề bài')}${f.photo ? B('nophoto', '', 'Bỏ ảnh', 'chip') : ''}</div></details>${err()}${cls() && f.due >= d ? s.id ? find(s.id)?.post ? '<p class="sm foot">Bài này đã có trong nhóm lớp.</p>' : B('sharetask', s.id, 'Chia sẻ cho lớp', 'chip gap2') : `<div class="foot">${chip('fshare', '', 'Chia sẻ cho lớp', f.share)}</div>` : ''}
     <div class="row foot"><button class="btn v g">${s.id ? 'Lưu' : 'Nhận nhiệm vụ'}</button>${s.id ? B('del', s.id, I('trash', 22), 'x', 'aria-label="Xóa bài"') : ''}</div></form>`;
   },
   capture() {
@@ -148,7 +156,7 @@ const sheets = {
   },
   mode(s) {
     const t = find(s.id), pic = t?.photo && V.pix[t.photo]; if (t?.photo && !pic) loadPix(t.photo);
-    return `${top(esc(t?.t ?? 'Tập trung'))}<p class="lb">Trận này bao lâu?</p><div class="tags gap">${[...new Set([10, 15, 20, 30, t?.min ?? 15])].sort((a, b) => a - b).map(m => chip('mm', m, `${m} phút`, s.m === m)).join('')}</div>${pic ? `<img class="ref" src="${esc(pic)}" alt="Ảnh đề bài">` : ''}<p class="lb">Cậu dùng gì?</p><div class="pair">${B('start', 'vo', I('vo', 62) + '<b>Vở và sách</b><span class="sm">Úp iPad xuống bàn</span>', 'big')}${B('start', 'pad', I('pad', 62) + `<b>Đọc trên iPad</b><span class="sm">${t?.link ? 'Có sẵn tài liệu để mở' : 'Mở app đọc, đồng hồ vẫn chạy'}</span>`, 'big')}</div>`;
+    return `${top(esc(t?.t ?? 'Tập trung'))}<p class="lb">Trận này bao lâu?</p><div class="tags gap">${[...new Set([10, 15, 20, 30, t?.min ?? 15])].sort((a, b) => a - b).map(m => chip('mm', m, `${m} phút`, s.m === m)).join('')}</div>${t?.note ? `<p class="note">${esc(t.note)}</p>` : ''}${pic ? `<img class="ref" src="${esc(pic)}" alt="Ảnh đề bài">` : ''}<p class="lb">Cậu dùng gì?</p><div class="pair">${B('start', 'vo', I('vo', 62) + '<b>Vở và sách</b><span class="sm">Úp iPad xuống bàn</span>', 'big')}${B('start', 'pad', I('pad', 62) + `<b>Đọc trên iPad</b><span class="sm">${t?.link ? 'Có sẵn tài liệu để mở' : 'Mở app đọc, đồng hồ vẫn chạy'}</span>`, 'big')}</div>`;
   },
   run() {
     const r = D.run, t = r && find(r.task); if (!r) return '';
@@ -156,14 +164,42 @@ const sheets = {
     return left > 0 ? `<h2>${esc(t?.t ?? 'Tập trung')}</h2><div class="${r.end ? 'fly' : ''}">${bee(170)}</div><div class="clock" id="clock" role="timer">${mmss(left)}</div><p>${r.mode === 'pad' ? 'Cứ mở app mà đọc. Tôi canh giờ.' : 'Úp máy xuống, cầm bút lên. Tôi canh giờ.'}</p>${t?.link ? `<a class="btn n" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer">Mở tài liệu</a>` : ''}<div class="row">${B('pause', '', r.end ? 'Tạm dừng' : 'Đánh tiếp')}${B('early', '', t ? 'Hạ xong rồi' : 'Dừng lại', 'btn v')}</div>${B('close', '', 'Về trang chính', 'link')}`
       : `${bee(190, 'vui')}<h2>Cậu trụ vững rồi!</h2><p>${r.min} phút tập trung, không gục ngã.</p><div class="row">${t && !t.done ? B('runend', 'done', 'Hạ xong nhiệm vụ', 'btn v') + B('runend', '', 'Chưa xong', 'btn n') : B('runend', '', 'Quá đỉnh', 'btn')}</div>`;
   },
-  feel: () => `<h2 class="mid gap">Trận này thế nào?</h2><div class="feel">${[['de', 'Dễ ợt', 'vui'], ['vua', 'Cân sức'], ['kho', 'Khó nhằn', 'met']].map(([v, n, m]) => B('felt', v, bee(76, m) + n, '')).join('')}</div>`,
+  feel: s => `${bee(110, 'vui')}<h2 class="mid">Hạ xong!</h2>${s.gain ? `<p class="mid gain">+${s.gain} điểm hành trình</p>` : ''}<p class="mid gap">Trận này thế nào?</p><div class="feel">${[['de', 'Dễ ợt', 'vui'], ['vua', 'Cân sức'], ['kho', 'Khó nhằn', 'met']].map(([v, n, m]) => B('felt', v, bee(76, m) + n, '')).join('')}</div>`,
   bag() {
     const k = K(), next = C.nextSchoolDay(k, today()); if (!next) return `${top('Soạn cặp')}<p>Nạp thời khóa biểu trước đã.</p>`;
     const list = [...new Set(C.lessons(k, next))], got = k.bag.d === next ? k.bag.got : [];
     return `${top(`Trang bị cho ${C.dayName(next, today())}`)}<div class="card"><ul>${list.map(s => `<li class="hw ${got.includes(s) ? 'on' : ''}">${B('pack', s, `<i>${got.includes(s) ? I('ok', 19) : ''}</i>`, 'ck', `aria-pressed="${got.includes(s)}" aria-label="Đã bỏ vào cặp: ${esc(sub(s)[0])}"`)}${ico(s)}<b class="g">${s === 'td' ? 'Giày thể thao' : s === 'mt' ? 'Màu vẽ và giấy' : 'Sách vở ' + esc(sub(s)[0])}</b></li>`).join('')}</ul></div>${list.every(s => got.includes(s)) ? say('Đủ trang bị. Mai cứ thế mà lên đường.') : ''}`;
   },
   test(s) {
-    const f = s.f; return `${top('Boss sắp xuất hiện')}<form novalidate data-form="test"><p class="lb">Môn</p><div class="tags gap">${C.subjects(K()).map(q => subChip('fs', q, f.s === q)).join('')}</div><label for="tt">Ghi chú</label><input type="text" id="tt" data-f="t" maxlength="40" autocomplete="off" placeholder="Cuối kì 1" value="${esc(f.t)}"><label for="td">Ngày kiểm tra</label><input type="date" id="td" data-f="due" min="${today()}" value="${f.due}">${err()}<button class="btn v w">Lưu</button></form>`;
+    const f = s.f; return `${top(s.id ? 'Sửa bài kiểm tra' : 'Boss sắp xuất hiện')}<form novalidate data-form="test"><p class="lb">Môn</p><div class="tags gap">${C.subjects(K()).map(q => subChip('fs', q, f.s === q)).join('')}${B('sheet', 'subs', I('edit', 18) + 'Sửa môn', 'chip')}</div><p class="lb">Loại bài</p><div class="tags">${Object.entries(C.TK).map(([v, n]) => chip('fk', v, n, f.kd === v)).join('')}</div><label for="tt">Tên hoặc ghi chú</label><input type="text" id="tt" data-f="t" maxlength="40" autocomplete="off" placeholder="Chương 2, phân số" value="${esc(f.t)}"><label for="td">Ngày kiểm tra</label><input type="date" id="td" data-f="due" ${s.id ? '' : `min="${today()}"`} value="${f.due}">${noteBox(f)}${err()}<button class="btn v w">Lưu</button></form>`;
+  },
+  result(s) {
+    const e = D.tests.find(t => t.id === s.id), f = s.f; return `${top(`${esc(sub(e.s)[0])}${C.testName(e) ? ', ' + esc(C.testName(e)) : ''}`)}<form novalidate data-form="result"><p class="lb">Cậu thấy kết quả thế nào?</p><div class="tags">${Object.entries(C.LV).map(([v, n]) => chip('rl', v, n, f.lv === v)).join('')}</div><label for="rs">Điểm, nếu có</label><input type="text" id="rs" data-f="score" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="8,5" value="${esc(f.score)}"><label for="rn">Lần sau cần nhớ điều gì?</label><input type="text" id="rn" data-f="learn" maxlength="120" autocomplete="off" placeholder="Đọc kĩ đề trước khi làm" value="${esc(f.learn)}"><p class="sm foot">Kết quả nào ghi lại cũng có điểm hành trình. Tiến bộ hơn lần trước thì được thêm.${K().cloud ? ' Ba mẹ xem được phần này.' : ''}</p>${err()}<button class="btn v w">Lưu kết quả</button></form>`;
+  },
+  how: () => `${top('Cách có điểm hành trình')}<ul class="gd"><li><b>Hạ một nhiệm vụ: 10 điểm</b><p>Đúng hạn thêm 5. Có lên lịch hoặc có vào trận thêm 5. Mỗi ngày tối đa 60 điểm.</p></li><li><b>Tập trung 5 phút: 1 điểm</b><p>Tính tới mức tối đa mỗi ngày. Học quá mức thì tôi không cộng nữa, đi nghỉ đi.</p></li><li><b>Ghi kết quả kiểm tra: 15 điểm</b><p>Kết quả tốt (từ 8) thêm 20, khá (từ 6,5) thêm 10. Tiến bộ hơn lần trước cùng môn thêm 15. Ghi điều cần nhớ thêm 10.</p></li><li><b>Không bao giờ bị trừ vì nghỉ</b><p>Nghỉ vài ngày thì câu chuyện vẫn đứng đó chờ cậu.</p></li></ul>`,
+  chap(s) {
+    const k = K(), c = X.chapter(k, s.i), done = s.i < k.story[k.theme].length;
+    return `${top(`Chương ${s.i + 1}`)}<div class="chap"><div class="mid big3">${I(c.i, 64)}</div><h2 class="mid gap">${esc(c.t)}</h2>${c.text.map(x => `<p>${esc(x)}</p>`).join('')}</div>${done ? c.pick ? `<p class="sm foot">Cậu đã chọn: ${esc(c.pick[k.story[k.theme][s.i]][0])}.</p>` : '' : c.pick ? `<p class="lb">Cậu sẽ làm gì?</p><div class="says">${c.pick.map((q, i) => B('choose', i, esc(q[0]), 'btn w')).join('')}</div>` : B('choose', 0, 'Khép lại hành trình', 'btn v w')}`;
+  },
+  cell(s) {
+    const k = K(), [d, i] = s.v.split('-'), cur = k.tt[s.v];
+    return `${top(`${C.FULL[d]}, tiết ${+i + 1}, ${k.times[i]}`)}<p class="lb">Môn gì?</p><div class="tags gap">${C.subjects(k).map(q => subChip('cset', q, cur === q)).join('')}</div><div class="row foot">${B('sheet', 'subs', I('edit', 20) + 'Thêm môn, sửa tên môn', 'chip')}${cur ? B('cset', '', I('trash', 20) + 'Để trống ô này', 'chip') : ''}</div>`;
+  },
+  slot(s) {
+    const d = today(), list = C.sortTasks(tasks().filter(t => !t.done && !C.planOf(t, d) && C.canPlan(t, s.d, d)));
+    return `${top(`${C.dayName(s.d, d).replace(/^./, c => c.toUpperCase())}, ${s.s}`)}${list.length ? `<p class="lb">Chọn việc làm vào giờ này</p><div class="says">${list.map(t => B('slotset', t.id, I(sub(t.s)[2], 20) + `<span>${esc(t.t)}<br><span class="sm">${C.dueText(t.due, d)}, ${t.min} phút</span></span>`, 'chip')).join('')}</div>` : '<p>Không có nhiệm vụ nào đang chờ xếp vào ngày này.</p>'}${B('slotnew', '', 'Thêm nhiệm vụ mới vào giờ này', 'btn w')}`;
+  },
+  planned(s) {
+    const t = find(s.id), d = today(); if (!t) return top('Nhiệm vụ này không còn');
+    return `${top(esc(t.t))}<p class="gap">${esc(sub(t.s)[0])}, ${t.min} phút. ${C.dueText(t.due, d)}.</p><div class="says">${B('mode', t.id, 'Vào trận', 'btn v')}${B('edit', t.id, 'Sửa môn, tên, thời gian', 'btn n')}${B('move', t.id, 'Dời sang giờ khác', 'btn n')}${B('unplan', t.id, 'Bỏ khỏi lịch', 'btn n')}</div>`;
+  },
+  subs(s) {
+    const k = K(); return `${top('Tên các môn học')}<p class="sm gap">Đổi ở đây thì Trên lớp, Tự học và Kiểm tra đều đổi theo. Để trống là quay về tên ban đầu.</p><form novalidate data-form="subs"><div class="subs">${C.subjects(k).map(q => `<div class="row">${ico(q)}<input type="text" class="g" data-f="n_${q}" id="n_${q}" maxlength="20" autocomplete="off" aria-label="Tên môn ${esc(sub(q)[0])}" placeholder="${esc(C.SUB[q]?.[0] ?? 'Tên môn')}" value="${esc(s.f['n_' + q])}">${C.SUB[q] ? '' : B('subdel', q, I('trash', 22), 'x', `aria-label="Xóa môn ${esc(sub(q)[0])}"`)}</div>`).join('')}</div><label for="sa">Thêm môn mới</label><input type="text" id="sa" data-f="add" maxlength="20" autocomplete="off" placeholder="STEM, Tiếng Trung…" value="${esc(s.f.add)}">${err()}<button class="btn v w">Lưu</button></form>`;
+  },
+  doc(s) {
+    if (s.step === 'read') return `${top('Đang đọc chữ')}${bee(110)}<div class="jar"><i id="ocr" style="width:4%"></i></div><p class="mid">Tôi đọc ngay trong máy này, không gửi ảnh đi đâu. Lần đầu cần tải bộ đọc khoảng 6 MB nên hơi lâu.</p>`;
+    if (s.step === 'list') { const n = s.items.filter(x => x.on).length; return `${top(s.items.length ? `Tôi thấy ${s.items.length} bài` : 'Chưa tách được bài nào')}<p class="sm gap">Tôi có thể đọc sai. Sửa lại cho đúng rồi hãy thêm.</p><form novalidate data-form="doc">${s.items.map((x, i) => `<div class="card doc ${x.on ? '' : 'off'}"><div class="row">${chip('don', i, x.on ? 'Sẽ thêm' : 'Bỏ qua', x.on)}${chip('dkind', i, x.kind === 'test' ? 'Kiểm tra' : 'Bài tập', false)}<select data-d="${i}" data-k="s" aria-label="Môn">${C.subjects(K()).map(q => `<option value="${q}" ${q === x.s ? 'selected' : ''}>${esc(sub(q)[0])}</option>`).join('')}</select></div><input type="text" data-d="${i}" data-k="t" maxlength="60" autocomplete="off" aria-label="Nội dung" placeholder="Tên hoặc nội dung" value="${esc(x.t)}"><div class="row foot"><input type="date" data-d="${i}" data-k="due" min="${today()}" aria-label="${x.kind === 'test' ? 'Ngày kiểm tra' : 'Hạn chót'}" value="${x.due}">${x.sure ? '' : '<span class="sm g">Ngày do tôi đoán</span>'}</div></div>`).join('')}<details ${s.items.length ? '' : 'open'}><summary>Chữ đọc được</summary><textarea data-f="text" rows="8" aria-label="Chữ đọc được">${esc(s.f.text)}</textarea>${B('dagain', '', 'Tách lại từ chữ này', 'chip')}</details>${err()}${n ? `<button class="btn v w">Thêm ${n} mục</button>` : ''}${s.items.length ? '' : B('dwhole', '', 'Tạo một mục với toàn bộ chữ này', 'btn w')}</form>`; }
+    return `${top(s.into ? 'Quét nội dung' : 'Quét bài')}<p class="gap">Chụp tờ đề cương, phiếu bài tập, lịch kiểm tra, hoặc chọn tệp có sẵn.</p><div class="pair"><label class="big" for="dcam">${I('cam', 54)}<b>Chụp ảnh</b><span class="sm">Để thẳng, đủ sáng</span></label><input class="hide" type="file" id="dcam" accept="image/*" capture="environment"><label class="big" for="dfile">${I('clip', 54)}<b>Chọn ảnh, tệp</b><span class="sm">Ảnh, PDF hoặc txt</span></label><input class="hide" type="file" id="dfile" accept="image/*,application/pdf,.pdf,.txt"></div>${err()}<p class="sm foot">Chữ in đọc tốt nhất. Chữ viết tay, chữ trên bảng thường đọc sai nhiều, cậu gõ lại sẽ nhanh hơn.</p>`;
   },
   busy(s) {
     const f = s.f, k = K(); return `${top('Lịch bận hằng tuần')}<form novalidate data-form="busy"><label for="bn">Cậu bận gì?</label><input type="text" id="bn" data-f="t" maxlength="24" autocomplete="off" placeholder="Học bơi" value="${esc(f.t)}"><p class="lb">Vào những ngày nào?</p><div class="tags gap">${C.DAY.map((n, i) => chip('bd', i, n, f.d.includes(i))).join('')}</div><p class="lb">Giờ nào?</p><div class="tags gap">${k.slots.map(x => chip('bs', x, x, f.s.includes(x))).join('')}</div>${err()}<button class="btn v w">Lưu</button></form>`;
@@ -195,7 +231,7 @@ Object.assign(sheets, {
   link(s) {
     const k = K(), st = N.state(k), on = st && !st.lost;
     return `${top('Kết nối ba mẹ')}${on ? `<p class="gap">${linkText(k)}</p>${st.guardians.length ? `<ul class="gd">${st.guardians.map(g => `<li><b>${esc(g.label)}</b><p>${g.active ? 'Đang theo dõi' : 'Đang chờ người nối trước đồng ý'}</p>${!g.active && Date.now() - new Date(g.at) > 864e5 ? B('lkok', g.id, 'Đồng ý cho người này', 'chip') : ''}</li>`).join('')}</ul>` : ''}${st.guardians.some(g => g.active) && !N.S.pin ? `<div class="card mail"><p>Chưa đặt mật khẩu của ba mẹ, nên con vẫn tự ngừng kết nối được.</p>${B('lkpin', '', 'Đặt mật khẩu 4 số', 'btn')}</div>` : ''}${B('lkcode', '', st.guardians.length ? 'Thêm người theo dõi' : 'Tạo mã nối', 'btn v w')}${B('lkoff', '', s.sure ? 'Chạm lần nữa: xóa dữ liệu trên mạng' : 'Ngừng kết nối', `chip gap2 ${s.sure ? 'no' : ''}`)}`
-      : `${say(`Ba mẹ sẽ xem được bài tập của ${esc(k.name)} trên điện thoại.`)}<ul class="gd"><li><b>Ba mẹ thấy</b><p>Tên, lớp, thời khóa biểu, lịch bận, bài tập, giờ đã xếp, lịch kiểm tra và số phút tập trung.</p></li><li><b>Ba mẹ không thấy</b><p>Ảnh đã chụp, câu trả lời "Trận này thế nào?" và hồ sơ mật.</p></li><li><b>Dữ liệu được gửi đi đâu</b><p>Lên máy chủ Supabase của người quản trị app. Mỗi đêm chép thêm một bản vào Google Sheet riêng của người này. Người quản trị xem được cả hai. Ngừng kết nối thì dữ liệu trên máy chủ bị xóa ngay, bản trong Sheet do người quản trị xóa theo.</p></li></ul>${B('lkon', '', 'Ba mẹ đồng ý, tạo mã nối', 'btn v w')}`}`;
+      : `${say(`Ba mẹ sẽ xem được bài tập của ${esc(k.name)} trên điện thoại.`)}<ul class="gd"><li><b>Ba mẹ thấy</b><p>Tên, lớp, thời khóa biểu, lịch bận, bài tập, nội dung bài, giờ đã xếp, lịch và kết quả kiểm tra, số phút tập trung, điểm và chương hành trình.</p></li><li><b>Ba mẹ không thấy</b><p>Ảnh đã chụp, câu trả lời "Trận này thế nào?" và hồ sơ mật.</p></li><li><b>Dữ liệu được gửi đi đâu</b><p>Lên máy chủ Supabase của người quản trị app. Mỗi đêm chép thêm một bản vào Google Sheet riêng của người này. Người quản trị xem được cả hai. Ngừng kết nối thì dữ liệu trên máy chủ bị xóa ngay, bản trong Sheet do người quản trị xóa theo.</p></li></ul>${B('lkon', '', 'Ba mẹ đồng ý, tạo mã nối', 'btn v w')}`}`;
   },
   pin: s => `${top(s.make ? 'Đặt mật khẩu của ba mẹ' : 'Mật khẩu của ba mẹ')}<form novalidate data-form="pin">${s.hi ? `<p class="ok gap"><b>${esc(s.hi)}</b> Còn một bước cuối.</p>` : ''}<p class="gap">${s.make ? 'Ba mẹ tự đặt 4 số mà con không đoán được. Mật khẩu này <b>chỉ dùng trên máy của con</b>, không nhập trên điện thoại. App sẽ hỏi khi thêm người theo dõi, ngừng kết nối, đổi giới hạn hoặc xóa dữ liệu.' : 'Phần này cần ba mẹ. Nhập 4 số ba mẹ đã đặt trên máy này.'}</p><label for="pn">${s.make ? 'Mật khẩu mới, 4 số' : 'Mật khẩu, 4 số'}</label>${pinBox('pn', 'p', s.f.p)}${s.make ? `<label for="pn2">Nhập lại lần nữa</label>${pinBox('pn2', 'q', s.f.q)}` : ''}${err()}<button class="btn v w">${s.make ? 'Lưu mật khẩu' : 'Tiếp tục'}</button>${s.make ? '' : B('forgot', '', 'Quên mật khẩu', 'link')}</form>`,
   forgot: s => `${top('Quên mật khẩu')}<form novalidate data-form="forgot"><ol class="steps"><li>Trên điện thoại của ba mẹ, mở Ong Đêm Ba Mẹ và bấm Cài đặt.</li><li>Bấm Quên mật khẩu máy con.</li><li>Nhập 6 ký tự hiện ra vào ô dưới đây.</li></ol><label for="jc">Mã trên điện thoại, 6 ký tự</label><input type="text" id="jc" data-f="c" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(s.f.c)}">${err()}<button class="btn v w">Đặt mật khẩu mới</button></form>`,
@@ -262,7 +298,8 @@ let sound;
 const chime = () => { try { [660, 880, 1100].forEach((f, i) => { const o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime + i * .22; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(g).connect(sound.destination); o.start(t); o.stop(t + .5); }); } catch { /* máy không cho phát tiếng thì thôi */ } };
 const credit = min => { const r = D.run; if (r.saved) return; r.saved = true; if (min > 0) { D.focus.push({ id: C.uid(), kid: r.kid, task: r.task, day: C.iso(new Date(r.at)), min, u: Date.now() }); const t = find(r.task); if (t) { t.foc = true; touch(t); } } };
 const tick = () => { const r = D.run; if (!r) return; const left = remain(r); if (left <= 0 && !r.saved) { D.cur = r.kid; r.left = 0; r.end = 0; credit(r.min); V.adding = false; V.sheet = { t: 'run' }; chime(); go(); } else if (V.sheet?.t === 'run' && $('clock')) $('clock').textContent = mmss(left); };
-const finish = t => { t.done = new Date().toISOString(); touch(t); V.sheet = { t: 'feel', id: t.id }; };
+const score = () => X.points(D, K(), today()).total;
+const finish = t => { const p = score(); t.done = new Date().toISOString(); touch(t); V.sheet = { t: 'feel', id: t.id, gain: score() - p }; };
 
 /* ---------- Mật khẩu 4 số: việc của ba mẹ trên máy của bé. Nhập đúng thì mở tới khi đóng bảng hoặc rời app ---------- */
 const askPin = (make, then) => { const prev = V.sheet; V.sheet = { t: 'pin', make, f: { p: '', q: '' }, prev, back: prev?.t, then }; draw(); $('pn').focus(); };
@@ -276,10 +313,11 @@ const share = async (what, x, own) => { const k = K(), id = await N.rpc('class_p
 
 /* ---------- Hành động ---------- */
 const openSheet = v => {
-  const k = K(), d = today(), first = C.lessons(k, d)[0] ?? 'toan', f = {
-    task: () => ({ s: first, t: '', due: C.nextLesson(k, first, d), min: 15, link: '', photo: '', made: d }), test: () => ({ s: 'toan', t: '', due: C.addDays(d, 7) }),
+  const k = K(), d = today(), first = C.lessons(k, d)[0] ?? 'toan', ret = v === 'subs' ? V.sheet : null, f = {
+    task: () => ({ s: first, t: '', due: C.nextLesson(k, first, d), min: 15, link: '', photo: '', note: '', made: d }), test: () => ({ s: 'toan', t: '', kd: '', note: '', due: C.addDays(d, 7) }),
+    subs: () => ({ add: '', ...Object.fromEntries(C.subjects(k).map(q => ['n_' + q, C.subject(k, q)[0]])) }),
     busy: () => ({ t: '', d: [], s: [] }), times: () => ({ a: [...k.times] }), slots: () => ({ a: [...k.slots] }), custom: () => ({ t: '' }), me: () => ({ name: k.name, color: k.color }) }[v]?.();
-  V.sheet = { t: v, f };
+  V.sheet = { t: v, f, ret };
 };
 const flip = (a, v) => { const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); };
 const A = {
@@ -287,19 +325,36 @@ const A = {
   goplan() { V.tab = 'cal'; V.cal = 'self'; V.week = C.monday(today()); }, gosetup() { V.tab = 'cal'; V.cal = 'class'; V.paint = 'toan'; }, gotest() { V.tab = 'cal'; V.cal = 'test'; },
   help(v) { V.sheet = { t: 'guide', p: v, back: V.sheet?.t }; }, gp(v) { V.sheet.p = v; $('sheet').firstElementChild.scrollTop = 0; },
   sheet: openSheet, adult() { return guard(() => { V.sheet = { t: 'adult' }; draw(); }); }, tabok() { V.tabok = 1; }, color(v) { (V.sheet?.t === 'me' ? V.sheet.f : V.setup).color = v; },
-  close() { const back = V.sheet?.back ?? (['link', 'me', 'adult'].includes(V.sheet?.t) ? 'kids' : null); V.sheet = back ? { t: back } : null; },
+  close() { if (V.sheet?.ret) { V.sheet = V.sheet.ret; return; } const back = V.sheet?.back ?? (['link', 'me', 'adult'].includes(V.sheet?.t) ? 'kids' : null); V.sheet = back ? { t: back } : null; },
   sgrade(v) { V.setup.grade = +v; }, stheme(v) { V.setup.theme = v; }, cancelnew() { V.adding = false; },
   // bài tập
   all() { V.sheet.all = 1; }, fs(v) { const f = V.sheet.f, d = today(); if (V.sheet.t === 'task' && !V.sheet.id && f.due === C.nextLesson(K(), f.s, d)) f.due = C.nextLesson(K(), v, d); f.s = v; },
   fq(v) { V.sheet.f.t = v; draw(); const e = $('ft'); e.focus(); e.setSelectionRange(v.length, v.length); return false; }, fd(v) { V.sheet.f.due = v; }, fm(v) { V.sheet.f.min = +v; }, nophoto() { V.sheet.f.photo = ''; V.sheet.more = 1; },
-  edit(v) { const t = find(v); V.sheet = { t: 'task', id: v, f: { s: t.s, t: t.t, due: t.due, min: t.min, link: t.link, photo: t.photo } }; },
+  edit(v) { const t = find(v); V.sheet = { t: 'task', id: v, f: { s: t.s, t: t.t, due: t.due, min: t.min, link: t.link, photo: t.photo, note: t.note } }; },
   del(v) { const t = find(v); t.x = 1; touch(t); V.sheet = null; V.pick = null; toast('Đã xóa nhiệm vụ.', () => { t.x = 0; touch(t); go(); }); },
   done(v) { const t = find(v); if (t.done) { t.done = null; t.feel = ''; touch(t); } else { if (D.run?.task === v) return void openSheet('run'); finish(t); } },
   felt(v) { const t = find(V.sheet.id); t.feel = v; touch(t); V.sheet = null; },
   capadd(v) { openSheet('task'); Object.assign(V.sheet, { back: 'capture' }); Object.assign(V.sheet.f, { s: v, due: C.nextLesson(K(), v, today()) }); }, capdone() { K().cap = today(); touch(K()); V.sheet = null; },
   // xếp giờ
-  pick(v) { V.pick = V.pick === v ? null : v; }, place(v) { const t = find(V.pick), [d, s] = v.split('|'); if (!t) return void toast('Chạm một nhiệm vụ ở trên trước đã.'); if (!C.canPlan(t, d, today())) return; t.plan = { d, s }; touch(t); V.pick = null; },
-  unplan(v) { const t = find(v); t.plan = null; touch(t); V.pick = v; },
+  pick(v) { V.pick = V.pick === v ? null : v; }, place(v) { const t = find(V.pick), [d, s] = v.split('|'); if (!t) { V.sheet = { t: 'slot', d, s }; return; } if (!C.canPlan(t, d, today())) return; t.plan = { d, s }; touch(t); V.pick = null; },
+  unplan(v) { const t = find(v); t.plan = null; touch(t); V.sheet = null; }, move(v) { V.sheet = null; V.pick = v; }, planned(v) { V.sheet = { t: 'planned', id: v }; },
+  slotset(v) { const t = find(v), { d, s } = V.sheet; if (C.canPlan(t, d, today())) { t.plan = { d, s }; touch(t); } V.sheet = null; },
+  slotnew() { const { d, s } = V.sheet, k = K(); openSheet('task'); V.sheet.plan = { d, s }; if (V.sheet.f.due <= d) V.sheet.f.due = C.nextLesson(k, V.sheet.f.s, d); },
+  // sửa môn, sửa ô thời khóa biểu
+  cellopen(v) { V.sheet = { t: 'cell', v }; }, cset(v) { const k = K(); if (v) k.tt[V.sheet.v] = v; else delete k.tt[V.sheet.v]; touch(k); V.sheet = null; },
+  subdel(v) {
+    const k = K(), old = { custom: [...k.custom], tt: { ...k.tt } }, n = sub(v)[0]; if (tasks().some(t => t.s === v) || D.tests.some(t => t.kid === k.id && t.s === v && !t.x)) { V.sheet.err = `${esc(n)} đang có bài. Xóa hoặc đổi môn các bài đó trước.`; return; }
+    k.custom = k.custom.filter(c => c.id !== v); for (const c in k.tt) if (k.tt[c] === v) delete k.tt[c]; touch(k); toast(`Đã xóa môn ${n}.`, () => { Object.assign(k, old); touch(k); if (V.sheet?.t === 'subs') V.sheet.f['n_' + v] = n; go(); });
+  },
+  // hành trình
+  chap(v) { V.sheet = { t: 'chap', i: +v }; },
+  choose(v) { const k = K(), i = V.sheet.i, s = k.story[k.theme]; if (s.length === i) { s.push(+v); touch(k); } V.sheet = null; V.tab = 'gar'; toast(i === X.NEED.length - 1 ? `Hành trình trọn vẹn. Chào ${k.theme === 'gar' ? 'người giữ đèn' : 'thuyền trưởng'} mới!` : 'Đã ghi vào hành trình.'); },
+  result(v) { const e = D.tests.find(t => t.id === v); V.sheet = { t: 'result', id: v, f: { lv: e.lv, score: e.score === null ? '' : String(e.score).replace('.', ','), learn: e.learn } }; }, rl(v) { V.sheet.f.lv = v; },
+  // quét
+  scandoc(v) { V.sheet = { t: 'doc', step: 'pick', want: v, f: { text: '' }, items: [] }; }, scaninto() { V.sheet = { t: 'doc', step: 'pick', into: 1, ret: V.sheet, f: { text: '' }, items: [] }; },
+  don(v) { const x = V.sheet.items[+v]; x.on = !x.on; }, dkind(v) { const x = V.sheet.items[+v]; x.kind = x.kind === 'test' ? 'task' : 'test'; x.kd = x.kind === 'test' ? R.kindOf(x.t) : ''; },
+  dagain() { const s = V.sheet; s.items = R.readItems(s.f.text, K(), today()); s.err = s.items.length ? '' : 'Vẫn chưa tách được bài nào.'; },
+  dwhole() { const s = V.sheet, x = s.f.text.trim(), first = x.split('\n')[0]?.slice(0, 40) ?? ''; openSheet(s.want === 'test' ? 'test' : 'task'); Object.assign(V.sheet.f, { t: first, note: x.slice(0, R.MAXNOTE) }); },
   busy(v) { const k = K(), old = k.busy[v]; delete k.busy[v]; touch(k); toast(`Đã bỏ ${old} khỏi khung này.`, () => { k.busy[v] = old; touch(k); go(); }); },
   bd(v) { flip(V.sheet.f.d, +v); }, bs(v) { flip(V.sheet.f.s, v); },
   // thời khóa biểu
@@ -307,6 +362,7 @@ const A = {
   paint(v) { V.paint = v || null; }, cell(v) { const k = K(); if (V.paint === 'x' || k.tt[v] === V.paint) delete k.tt[v]; else k.tt[v] = V.paint; touch(k); },
   tadd() { const a = V.sheet.f.a; if (a.length < 12) a.push(C.addMin(a.at(-1) || '17:00', V.sheet.t === 'times' ? 50 : 30)); }, tcut() { V.sheet.f.a.pop(); },
   // kiểm tra
+  edittest(v) { const e = D.tests.find(t => t.id === v); V.sheet = { t: 'test', id: v, f: { s: e.s, t: e.t, kd: e.kd, note: e.note, due: e.due } }; }, fk(v) { const f = V.sheet.f; f.kd = f.kd === v ? '' : v; },
   split(v) { const e = D.tests.find(t => t.id === v); e.split = true; touch(e); D.tasks.push(...C.reviewTasks(K(), e, sub(e.s)[0], today())); A.goplan(); },
   deltest(v) { const e = D.tests.find(t => t.id === v); e.x = 1; touch(e); toast('Đã xóa lịch kiểm tra.', () => { e.x = 0; touch(e); go(); }); },
   // tập trung
@@ -323,11 +379,11 @@ const A = {
   take(v) {
     const p = cls().posts.find(p => String(p.id) === v), k = K(), x = p.data; let s = x.s;
     if (!(s in C.SUB)) { const c = k.custom.find(c => c.n === x.n); if (c) s = c.id; else { s = 'c_' + C.uid(); k.custom.push({ id: s, n: x.n || 'Môn khác' }); touch(k); } }
-    if (p.kind === 'task') D.tasks.push(...C.makeTasks(k.id, { s, t: x.t, due: x.due, min: x.min }).map(t => ({ ...t, post: v }))); else D.tests.push({ id: C.uid(), kid: k.id, s, t: x.t, due: x.due, split: false, post: v, u: Date.now(), x: 0 });
+    if (p.kind === 'task') D.tasks.push(...C.makeTasks(k.id, { s, t: x.t, due: x.due, min: x.min }).map(t => ({ ...t, post: v }))); else D.tests.push(C.newTest(k.id, { s, t: x.t, due: x.due, post: v }));
     p.st = 1; p.taken++; toast(p.kind === 'task' ? 'Đã nhận. Nhớ lên lịch.' : 'Đã ghi vào lịch kiểm tra.');
   },
   sharetask(v) { const t = find(v); busy(async () => { await share('task', t, [t]); V.sheet = null; draw(); toast('Đã chia sẻ cho lớp.'); }); return false; },
-  sharetest(v) { const e = D.tests.find(t => t.id === v); busy(async () => { await share('test', { ...e, min: 30 }, [e]); draw(); toast('Đã chia sẻ cho lớp.'); }); return false; },
+  sharetest(v) { const e = D.tests.find(t => t.id === v); busy(async () => { await share('test', { ...e, t: C.testName(e).slice(0, 60), min: 30 }, [e]); draw(); toast('Đã chia sẻ cho lớp.'); }); return false; },
   sharett() { const k = K(); busy(async () => { await N.rpc('class_post', { k: k.cloud, what: 'tt', d: { tt: k.tt, times: k.times, custom: k.custom } }); await fresh(); draw(); toast('Đã chia sẻ thời khóa biểu.'); }); return false; },
   usett(v) {
     const k = K(), old = structuredClone(k), x = cls().posts.find(p => String(p.id) === v).data, c = C.clean({ v: 1, kids: [{ ...k, tt: x.tt, times: x.times, custom: [...k.custom, ...x.custom.filter(a => !k.custom.some(b => b.id === a.id))] }] }).kids[0];
@@ -371,10 +427,24 @@ const forms = {
   task() {
     const s = V.sheet, f = s.f; if (!f.t.trim()) return s.err = 'Ghi việc cần làm trước đã.'; if (!f.due) return s.err = 'Chọn hạn chót đã.';
     if (f.link.trim()) { const l = C.safeLink(/^https?:\/\//i.test(f.link.trim()) ? f.link.trim() : 'https://' + f.link.trim()); if (!l) return s.err = 'Đường dẫn chưa đúng.'; f.link = l; } else f.link = '';
-    if (s.id) { const t = find(s.id); Object.assign(t, { ...f, t: f.t.trim() }); if (t.plan && !t.done && !C.canPlan(t, t.plan.d, today())) t.plan = null; touch(t); } else { const own = C.makeTasks(D.cur, f); D.tasks.push(...own); toast('Đã nhận nhiệm vụ.'); if (f.share && cls()) busy(async () => { await share('task', { ...f, t: f.t.trim() }, own); draw(); toast('Đã nhận và chia sẻ cho lớp.'); }); }
+    if (s.id) { const t = find(s.id); Object.assign(t, { ...f, t: f.t.trim() }); if (t.plan && !t.done && !C.canPlan(t, t.plan.d, today())) t.plan = null; touch(t); } else { const own = C.makeTasks(D.cur, f), ok = s.plan && C.canPlan(own[0], s.plan.d, today()); if (ok) own[0].plan = s.plan; D.tasks.push(...own); toast(s.plan ? ok ? 'Đã nhận và xếp giờ.' : 'Đã nhận. Hạn chót sớm hơn giờ này nên chưa xếp được.' : 'Đã nhận nhiệm vụ.'); if (f.share && cls()) busy(async () => { await share('task', { ...f, t: f.t.trim() }, own); draw(); toast('Đã nhận và chia sẻ cho lớp.'); }); }
     V.sheet = s.back ? { t: s.back } : null;
   },
-  test() { const s = V.sheet, f = s.f; if (!f.due || f.due < today()) return s.err = 'Chọn ngày kiểm tra đã.'; D.tests.push({ id: C.uid(), kid: D.cur, s: f.s, t: f.t.trim(), due: f.due, split: false, u: Date.now(), x: 0 }); V.sheet = null; },
+  test() { const s = V.sheet, f = s.f, e = s.id && D.tests.find(t => t.id === s.id); if (!f.due || f.due < today() && f.due !== e?.due) return s.err = 'Chọn ngày kiểm tra đã.'; if (e) touch(Object.assign(e, { s: f.s, t: f.t.trim(), kd: f.kd, note: f.note, due: f.due })); else D.tests.push(C.newTest(D.cur, f)); V.sheet = null; },
+  result() {
+    const s = V.sheet, f = s.f, raw = f.score.trim().replace(',', '.'), n = raw === '' ? null : Number(raw); if (n !== null && !(n >= 0 && n <= 10)) return s.err = 'Điểm từ 0 đến 10, ví dụ 8,5.'; if (n === null && !f.lv) return s.err = 'Chọn kết quả hoặc ghi điểm đã.';
+    const e = D.tests.find(t => t.id === s.id), p = score(); Object.assign(e, { score: n, lv: n === null ? f.lv : n >= 8 ? 'tot' : n >= 6.5 ? 'on' : 'chua', learn: f.learn.trim() }); touch(e); V.sheet = null; const g = score() - p; toast(g > 0 ? `Đã ghi lại, thêm ${g} điểm hành trình.` : 'Đã ghi lại.');
+  },
+  subs() {
+    const s = V.sheet, k = K(), add = s.f.add.trim(); for (const c of k.custom) if (!s.f['n_' + c.id]?.trim()) return s.err = 'Môn tự thêm cần có tên.';
+    for (const q of C.subjects(k)) { const n = (s.f['n_' + q] ?? '').trim(); if (!C.SUB[q]) k.custom.find(c => c.id === q).n = n; else if (n && n !== C.SUB[q][0]) k.names[q] = n; else delete k.names[q]; }
+    if (add) k.custom.push({ id: 'c_' + C.uid(), n: add }); touch(k); V.sheet = s.ret ?? null; toast('Đã lưu tên môn.');
+  },
+  doc() {
+    const s = V.sheet, on = s.items.filter(x => x.on), bad = on.find(x => !x.due || x.due < today() || x.kind === 'task' && !x.t.trim()); if (bad) return s.err = 'Có mục thiếu nội dung hoặc ngày đã qua.';
+    for (const x of on) if (x.kind === 'test') D.tests.push(C.newTest(D.cur, { ...x, note: x.long })); else D.tasks.push(...C.makeTasks(D.cur, { ...x, min: 15, note: x.long, made: today() }));
+    V.sheet = null; const n = on.filter(x => x.kind === 'test').length; V.tab = n === on.length ? 'cal' : 'hw'; if (n === on.length) V.cal = 'test'; V.hw = 'mine'; toast(`Đã thêm ${on.length} mục${n < on.length ? '. Nhớ lên lịch' : ''}.`);
+  },
   busy() { const s = V.sheet, f = s.f, k = K(); if (!f.t.trim() || !f.d.length || !f.s.length) return s.err = 'Cần đủ tên, ngày và giờ.'; for (const d of f.d) for (const x of f.s) k.busy[`${d}-${x}`] = f.t.trim(); touch(k); V.sheet = null; },
   times() { const s = V.sheet, a = s.f.a; if (a.some((t, i) => !t || i && t <= a[i - 1])) return s.err = 'Giờ tiết sau phải muộn hơn tiết trước.'; const k = K(); k.times = a; for (const c of Object.keys(k.tt)) if (+c.split('-')[1] >= a.length) delete k.tt[c]; touch(k); V.sheet = null; },
   slots() { const s = V.sheet, a = [...new Set(s.f.a)].filter(Boolean).sort(); if (!a.length) return s.err = 'Cần ít nhất một khung giờ.'; const k = K(); k.slots = a; touch(k); V.sheet = null; },
@@ -426,6 +496,16 @@ const restore = async file => {
     const old = D; D = next; for (const x of Object.values(N.S.kids)) x.ver = 0; N.save(); V.sheet = null; V.adding = false; V.tab = 'home'; V.pix = {}; go(); toast(`Đã khôi phục ${next.kids.length} bạn.`, () => { D = old; go(); });
   } catch (e) { toast(e instanceof SyntaxError ? 'Tệp này không phải bản sao lưu của Ong Đêm.' : e.message); }
 };
+const scanDoc = async file => {
+  const s = V.sheet; s.step = 'read'; s.err = ''; draw();
+  try {
+    const r = await R.readFile(file, p => { const e = $('ocr'); if (e && V.sheet === s) e.style.width = `${Math.max(4, p * 100)}%`; }); if (V.sheet !== s) return;
+    if (!r.text) { s.step = 'pick'; s.err = 'Không thấy chữ nào. Chụp gần hơn, đủ sáng và để thẳng trang giấy.'; }
+    else if (s.into) { const f = s.ret.f, all = [f.note, r.text].filter(Boolean).join('\n'); f.note = all.slice(0, R.MAXNOTE); V.sheet = s.ret; V.sheet.more = 1; toast(all.length > R.MAXNOTE ? `Chỉ giữ ${R.MAXNOTE} ký tự đầu. Đọc lại và sửa chỗ sai.` : 'Đã đọc xong. Xem lại và sửa chỗ sai.'); }
+    else { s.f.text = r.text; s.items = R.readItems(r.text, K(), today()); if (s.want === 'test' && !s.items.some(x => x.kind === 'test')) for (const x of s.items) x.kind = 'test'; s.step = 'list'; if (r.more) toast('Tệp dài, tôi chỉ đọc 5 trang đầu.'); }
+  } catch (e) { s.step = 'pick'; s.err = e.message === 'kind' ? 'Tôi chỉ đọc được ảnh, PDF và txt. Tệp Word thì lưu thành PDF trước.' : e.message === 'load' ? 'Chưa tải được bộ đọc chữ. Cần có mạng cho lần quét đầu tiên.' : 'Không đọc được tệp này.'; }
+  finally { R.rest(); } if (V.sheet === s || V.sheet === s.ret) draw();
+};
 const photo = async (file, set) => { try { const url = await DB.shrink(file), id = C.uid(); await DB.putPix(id, url); V.pix[id] = url; set(id); draw(); } catch { toast('Không đọc được ảnh này.'); } };
 
 /* ---------- Sự kiện ---------- */
@@ -436,13 +516,14 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => { e.preventDefault(); if (V.sheet) V.sheet.err = ''; forms[e.target.dataset.form](); go(); });
 document.addEventListener('input', e => {
   const t = e.target, f = V.sheet ? V.sheet.f : V.setup;
-  if (t.dataset.f) f[t.dataset.f] = t.value; if (t.dataset.i) f.a[+t.dataset.i] = t.value;
+  if (t.dataset.d) V.sheet.items[+t.dataset.d][t.dataset.k] = t.value; else if (t.dataset.f) f[t.dataset.f] = t.value; if (t.dataset.i) f.a[+t.dataset.i] = t.value;
   if (t.id === 'lim') { K().limit = +t.value; $('lv').textContent = t.value; }
 });
 document.addEventListener('change', e => {
   const t = e.target, file = t.files?.[0];
   if (t.id === 'lim') { touch(K()); go(); } if (t.id === 'fdue') draw(); if (!file) return;
   if (t.id === 'restore') linked() ? guard(() => restore(file)) : restore(file);
+  if (t.id === 'dcam' || t.id === 'dfile') scanDoc(file);
   if (t.id === 'ttphoto') photo(file, id => { const k = K(); if (k.photo) DB.delPix(k.photo).catch(() => {}); k.photo = id; touch(k); save(); });
   if (t.id === 'fphoto') { const s = V.sheet; photo(file, id => { s.f.photo = id; }); }
 });

@@ -36,7 +36,7 @@ export const rpc = async (fn, args = {}, create = false) => {
 
 /* ---------- Máy của bé ---------- */
 const KINDS = { task: 'tasks', test: 'tests', focus: 'focus' };
-const profile = k => ({ name: k.name, grade: k.grade, theme: k.theme, color: k.color, limit: k.limit, tt: k.tt, times: k.times, slots: k.slots, busy: k.busy, custom: k.custom });
+const profile = k => ({ name: k.name, grade: k.grade, theme: k.theme, color: k.color, limit: k.limit, tt: k.tt, times: k.times, slots: k.slots, busy: k.busy, custom: k.custom, names: k.names, story: k.story });
 const strip = ({ kid, photo, feel, ...r }) => r; // ảnh và cảm nhận ở lại trong máy của bé
 const one = (kid, i) => C.clean({ v: 1, kids: [kid], [KINDS[i.kind]]: [{ ...i.data, id: i.id, kid: kid.id, u: i.u }] })[KINDS[i.kind]][0];
 export const state = k => k.cloud ? S.kids[k.cloud] ??= { sent: {}, ver: 0, guardians: [], notes: [], seen: [] } : null;
@@ -65,7 +65,7 @@ const syncClass = async (get, k, st) => {
   for (const p of cls?.posts ?? []) {
     if (p.kind !== 'task' && p.kind !== 'test') continue;
     const list = get()[KINDS[p.kind]].filter(r => r.kid === k.id && !r.x); let mine = list.filter(r => r.post === String(p.id));
-    if (!mine.length) { const t = list.find(r => !r.post && r.s === p.data.s && r.due === p.data.due && same(r.t, p.data.t)); if (t) { t.post = String(p.id); t.u = Math.max(Date.now(), t.u + 1); mine = [t]; } } // tự ghi trùng bài lớp chia sẻ
+    if (!mine.length) { const t = list.find(r => !r.post && r.s === p.data.s && r.due === p.data.due && same(p.kind === 'test' ? C.testName(r) : r.t, p.data.t)); if (t) { t.post = String(p.id); t.u = Math.max(Date.now(), t.u + 1); mine = [t]; } } // tự ghi trùng bài lớp chia sẻ
     const state = !mine.length ? 0 : p.kind === 'task' && mine.every(r => r.done) ? 2 : 1;
     if (state !== p.st) { await rpc('class_mark', { k: k.cloud, p: p.id, state, say: null }); sent = true; }
   }
