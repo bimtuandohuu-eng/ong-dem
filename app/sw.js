@@ -1,6 +1,6 @@
 // Đổi số này mỗi khi sửa bất kỳ tệp nào của app, để các máy nhận bản mới.
-const V = 'ong-cham-11', FONT = 'ong-cham-font';
-const FILES = ['./', 'app.css', 'js/app.js', 'js/core.js', 'js/store.js', 'js/art.js', 'js/guide.js', 'js/cloud.js', 'js/parent.js', 'manifest.webmanifest', 'ba-me/', 'ba-me/manifest.webmanifest', 'ba-me/180.png', 'ba-me/512.png', 'icons/180.png', 'icons/192.png', 'icons/512.png'];
+const V = 'ong-cham-12', FONT = 'ong-cham-font';
+const FILES = ['./', 'app.css', 'js/app.js', 'js/core.js', 'js/store.js', 'js/art.js', 'js/guide.js', 'js/cloud.js', 'js/parent.js', 'js/lop.js', 'manifest.webmanifest', 'ba-me/', 'ba-me/manifest.webmanifest', 'ba-me/180.png', 'ba-me/512.png', 'icons/180.png', 'icons/192.png', 'icons/512.png'];
 addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(async () => { if (await early()) skipWaiting(); })));
 // Bản 9 trở về trước chưa biết trang ba-me và mở nhầm trang của con ở đó: nếu gặp thì thay ngay
 const early = async () => (await caches.keys()).some(n => /^ong-cham-\d$/.test(n)) && (await pages()).length;

@@ -14,7 +14,7 @@ Chạy thử trên máy tính: `python -m http.server 8790 --bind 127.0.0.1 --di
 Trên iPad cần địa chỉ https thì mới chạy được khi mất mạng.
 
 Đợt 1 (24/12/2026): phần của bé. Dữ liệu chỉ nằm trên từng máy.
-Chưa có: nhóm lớp, thông báo nhắc giờ, tự đọc ảnh thời khóa biểu.
+Chưa có: thông báo nhắc giờ, tự đọc ảnh thời khóa biểu.
 
 Giọng điệu (25/12/2026): Ong Đêm xưng "tôi", gọi bé là "cậu"; câu ngắn, kiểu đồng đội trong game.
 Bài tập = nhiệm vụ, hạn nộp = hạn chót, bài kiểm tra = boss, làm xong = hạ xong. Không dọa, không phạt, không máu me.
@@ -43,6 +43,12 @@ Cách duy nhất để chuyển sang máy khác là Cài đặt > Lưu bản sao
 - `supabase/02_sheet.sql`: tạo khóa chỉ đọc cho Sheet. Mỗi lần chạy là đổi khóa. `sheet/`: mã Apps Script gắn trong Sheet, đẩy bằng `clasp push` (`.clasp.json` không đưa lên GitHub).
 - Chép một chiều khoảng 2 đến 3 giờ sáng, ghi lại toàn bộ. Máy chủ lỗi hoặc bỗng trống thì giữ bản cũ. Trang ẩn `Gốc` giữ dữ liệu nguyên dạng để khôi phục; chưa có công cụ khôi phục tự động.
 - Khóa nằm trong Script Properties của Sheet, không ghi vào kho này. Thử: `test/sheet.test.mjs`.
+
+## Nhóm lớp
+- `supabase/03_nhom_lop.sql`, `js/lop.js`. Chỉ ba mẹ lập nhóm, vào nhóm, duyệt, mời. Mỗi bé một nhóm. Bé chia sẻ bài, lịch kiểm tra, thời khóa biểu và gửi câu soạn sẵn (`CHEER`), không có chỗ nhắn tự do.
+- Nhiệm vụ gắn với bài chung qua trường `post`; `syncClass` trong `cloud.js` báo đã nhận hay đã xong và tự gắn bài trùng.
+- **Chạy lại 01 thì phải chạy lại 03, và cấp lại quyền cho `sheet_export`** (01 thu quyền gọi của mọi hàm; chạy lại 02 cũng được nhưng sẽ đổi khóa Sheet).
+- Bản chép Google Sheet chưa gồm nhóm lớp. Thử quyền: `test/lop.test.mjs`.
 
 ## Hướng dẫn sử dụng
 Nằm ngay trong app: nút dấu hỏi ở mỗi trang, hoặc Cài đặt > Hướng dẫn sử dụng. **Đổi chức năng nào thì sửa luôn mục đó trong `js/guide.js`.**
