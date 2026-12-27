@@ -13,11 +13,13 @@ export const load = async () => { S = { ...blank(), ...await DB.readSync(SLOT) }
 const move = async () => { const { mode, watch, ...kid } = S; if (!await DB.readSync('sync-bm')) await DB.writeSync('sync-bm', { ...blank(), auth: S.auth, label: S.label, watch }); S = { ...blank(), ...(Object.keys(S.kids).length ? kid : {}) }; await save(); location.replace(HOME); };
 export const save = () => DB.writeSync(SLOT, structuredClone(S)).catch(() => {});
 
-const MSG = { no_access: 'Kết nối này không còn hiệu lực.', wait: 'Cần chờ đủ 24 giờ, hoặc nhờ người đã nối đồng ý.', too_many: 'Đã đủ số lượng cho phép.', bad_class_code: 'Mã không đúng hoặc đã hết hạn. Hỏi người mời mã mới.', in_class: 'Bé đã ở trong một nhóm lớp. Rời nhóm cũ trước đã.', no_class: 'Bé không còn trong nhóm này.', bad_data: 'Thông tin chưa đúng.', bad_code: 'Mã nối không đúng hoặc đã hết hạn. Tạo mã mới trên máy của bé. Mã nhóm lớp thì nhập ở mục Nhóm lớp.', slow_down: 'Nhập sai nhiều lần quá. Thử lại sau một giờ.', own_device: 'Đây là máy của bé. Nhập mã nối trên điện thoại của ba mẹ.', offline: 'Chưa có mạng. Thử lại sau.', off: 'Máy chủ chưa bật kết nối. Báo người quản trị.' };
+const MSG = { no_access: 'Kết nối này không còn hiệu lực.', wait: 'Cần chờ đủ 24 giờ, hoặc nhờ người đã nối đồng ý.', too_many: 'Đã đủ số lượng cho phép.', bad_class_code: 'Mã không đúng hoặc đã hết hạn. Hỏi người mời mã mới.', in_class: 'Bé đã ở trong một nhóm lớp. Rời nhóm cũ trước đã.', no_class: 'Bé không còn trong nhóm này.', bad_data: 'Thông tin chưa đúng.', bad_code: 'Mã nối không đúng hoặc đã hết hạn. Tạo mã mới trên máy của bé. Mã nhóm lớp thì nhập ở mục Nhóm lớp.', slow_down: 'Nhập sai nhiều lần quá. Thử lại sau một giờ.', own_device: 'Đây là máy của bé. Nhập mã nối trên điện thoại của ba mẹ.', offline: 'Chưa có mạng. Thử lại sau.', no_server: 'Máy có mạng nhưng chưa tới được máy chủ. Thử lại, hoặc đổi sang Wi-Fi khác.', off: 'Máy chủ chưa bật kết nối. Báo người quản trị.' };
 export const explain = e => MSG[e.message] ?? 'Chưa kết nối được. Thử lại sau.';
 const post = async (path, body, token) => {
-  let r; try { r = await fetch(HOST + path, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) }); } catch { throw new Error('offline'); }
-  const o = await r.json().catch(() => null); if (r.ok) return o;
+  // Tự hẹn giờ thay cho AbortSignal.timeout: iPadOS 15 chưa có hàm đó
+  const stop = new AbortController(), late = setTimeout(() => stop.abort(), 15000);
+  let r; try { r = await fetch(HOST + path, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: JSON.stringify(body), signal: stop.signal }); } catch { clearTimeout(late); throw new Error(navigator.onLine === false ? 'offline' : 'no_server'); }
+  const o = await r.json().catch(() => null); clearTimeout(late); if (r.ok) return o;
   const e = new Error(o?.message ?? o?.msg ?? 'http'); e.status = r.status; if (o?.code === 'PGRST202' || o?.error_code === 'anonymous_provider_disabled') e.message = 'off'; throw e;
 };
 let turn; // chỉ một lượt đăng nhập tại một thời điểm
