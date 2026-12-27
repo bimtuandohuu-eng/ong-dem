@@ -48,6 +48,7 @@ function chep(keCaTrong) {
   try {
     const khoa = PropertiesService.getScriptProperties().getProperty('KHOA'); if (!khoa) throw new Error('Chưa cài đặt. Bấm menu Ong Đêm > Cài đặt lần đầu.');
     const kq = taiVe(khoa), ss = SpreadsheetApp.getActive(), cu = ss.getSheetByName('Bé');
+    if (ss.getSpreadsheetTimeZone() !== 'Asia/Ho_Chi_Minh') ss.setSpreadsheetTimeZone('Asia/Ho_Chi_Minh'); // sai múi giờ thì hạn nộp lệch một ngày
     // Máy chủ bỗng trống mà Sheet đang có dữ liệu: có thể là sự cố, nên giữ bản chép cũ
     if (!kq.kids.length && cu && cu.getLastRow() > 1 && !keCaTrong) { ghiNhatKy(ss, 'Máy chủ không có bé nào, giữ nguyên bản chép cũ'); return 'Máy chủ không có bé nào nên Sheet giữ nguyên bản chép cũ. Nếu đúng là đã ngừng kết nối hết, chọn Chép kể cả khi máy chủ trống.'; }
     const bang = thanhBang(kq, new Date());

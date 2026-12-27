@@ -16,10 +16,10 @@ const makeSheet = () => {
   const tabs = {}, props = {}, calls = [], triggers = [];
   const tab = n => { const g = []; const tr = { g, getLastRow: () => g.length, max: 1000, getMaxRows: () => tr.max, insertRowsAfter: (_, n) => { tr.max += n; }, setFrozenRows() {}, hideSheet() { tr.hidden = true; }, setColumnWidths() {}, setColumnWidth() {}, appendRow: r => g.push(r), insertRowAfter: n => g.splice(n, 0, []), deleteRows: (a, n) => g.splice(a - 1, n),
     getRange: (r, c, h) => ({ setValues(v) { assert.ok(r - 1 + h <= tr.max, 'ngoài trang'); v.forEach((x, i) => { g[r - 1 + i] = [...x]; }); return this; }, clearContent() { g.splice(r - 1, h); return this; }, setNumberFormat() { return this; }, setFontWeight() { return this; }, setBackground() { return this; } }) }; return tabs[n] = tr; };
-  const ss = { getSheetByName: n => tabs[n] ?? null, insertSheet: tab }, world = { status: 200 };
+  const ss = { getSheetByName: n => tabs[n] ?? null, insertSheet: tab, tz: 'America/Los_Angeles', getSpreadsheetTimeZone: () => ss.tz, setSpreadsheetTimeZone: z => { ss.tz = z; } }, world = { status: 200 };
   const ctx = vm.createContext({ console, SpreadsheetApp: { getActive: () => ss }, LockService: { getDocumentLock: () => ({ tryLock: () => true, releaseLock() {} }) }, PropertiesService: { getScriptProperties: () => ({ getProperty: n => props[n], setProperty: (n, v) => { props[n] = v; } }) },
     UrlFetchApp: { fetch: (u, o) => { calls.push(o); const a = JSON.parse(o.payload); return { getResponseCode: () => world.status, getContentText: () => world.status === 200 ? JSON.stringify(world.reply(a)) : world.text ?? '' }; } } });
-  vm.runInContext(readFileSync(new URL('../sheet/Code.js', import.meta.url), 'utf8') + ';this.X = { chep, MON };', ctx); return { tabs, props, calls, world, X: ctx.X };
+  vm.runInContext(readFileSync(new URL('../sheet/Code.js', import.meta.url), 'utf8') + ';this.X = { chep, MON };', ctx); return { ss, tabs, props, calls, world, X: ctx.X };
 };
 test('khóa: sai thì bị chặn, khách không tạo được khóa, tạo mới thì khóa cũ hết hiệu lực', async () => {
   await assert.rejects(rpc(null, 'sheet_export', { key: 'x', after_ver: 0 }), /bad_key/); await assert.rejects(rpc(ipad, 'sheet_export', { key: null, after_ver: 0 }), /bad_key/);
@@ -28,7 +28,7 @@ test('khóa: sai thì bị chặn, khách không tạo được khóa, tạo m�
 });
 test('chép đúng, chặn công thức, bỏ bài đã xóa, giữ bản cũ khi máy chủ trống hoặc lỗi', async () => {
   const all = await rpc(null, 'sheet_export', { key, after_ver: 0 }), S = makeSheet(); S.props.KHOA = key; S.world.reply = () => all;
-  assert.match(S.X.chep(false), /1 bé, 3 bài tập, 1 bài kiểm tra/);
+  assert.match(S.X.chep(false), /1 bé, 3 bài tập, 1 bài kiểm tra/); assert.equal(S.ss.tz, 'Asia/Ho_Chi_Minh');
   const b = S.tabs['Bài tập'].g; assert.equal(b.length, 4); const f = n => b.find(r => String(r[2]).includes(n));
   assert.equal(f('IMPORTXML')[2], '\'=IMPORTXML("http://x")'); assert.equal(f('IMPORTXML')[8], 'Quá hạn'); assert.equal(f('Bài 2')[8], 'Xong'); assert.deepEqual([f('Bài 4')[1], f('Bài 4')[8], f('Bài 4')[9]], ["'=Võ", 'Đã xếp giờ', 'Mẹ']);
   for (const t of Object.values(S.tabs)) for (const r of t.g) for (const c of r) assert.ok(!/^[=+@]/.test(String(c)), String(c));
