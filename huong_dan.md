@@ -56,5 +56,5 @@ Cách duy nhất để chuyển sang máy khác là Cài đặt > Phút học, l
 Nằm ngay trong app: nút dấu hỏi ở mỗi trang, hoặc Cài đặt > Hướng dẫn sử dụng. **Đổi chức năng nào thì sửa luôn mục đó trong `js/guide.js`.**
 
 ## Đưa bản mới lên mạng
-Địa chỉ mới: https://ong-dem.github.io/ (kho `ong-dem/ong-dem.github.io`, chỉ chứa nội dung thư mục `app/`). Địa chỉ cũ hiện trang `chuyen_dia_chi/` (nhánh `gh-pages` của kho này).
+Địa chỉ mới: https://nha-app.github.io/ong-dem/ (kho `nha-app/ong-dem`, chỉ chứa nội dung thư mục `app/`). Địa chỉ cũ hiện trang `chuyen_dia_chi/` (nhánh `gh-pages` của kho này).
 Sửa xong: tăng số `V` trong `app/sw.js`, commit, rồi chạy `git push` và `git subtree push --prefix app origin gh-pages`.
