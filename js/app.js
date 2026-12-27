@@ -4,6 +4,7 @@ import { I, bee as hood, TH, scene } from './art.js';
 import { GUIDE } from './guide.js';
 import * as N from './cloud.js';
 import * as P from './parent.js';
+import * as L from './lop.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -40,6 +41,8 @@ const garden = () => {
 const bloom = () => tasks().filter(t => C.stage(t, today()) === 3).length;
 
 /* ---------- Các trang ---------- */
+const cls = () => { const c = N.state(K())?.cls; return c?.active ? c : null; };
+const H = { B, I, esc, say, ico };
 const unread = () => { const st = N.state(K()); return st ? st.notes.filter(n => !n.seen_at && !st.seen.includes(n.id) && !(n.kind === 'nhac' && find(n.task)?.done)) : []; };
 const mail = () => { const a = unread(); return a.length ? `<div class="card mail">${a.slice(-4).map(n => `<p><b>${esc(n.label)} ${{ nhac: 'nhắc', khen: 'khen', xem: 'đã xem' }[n.kind]}: ${esc(find(n.task)?.t ?? 'bài tập')}</b>${n.msg ? `<br>${esc(n.msg)}` : ''}</p>`).join('')}${B('noted', '', 'Rõ', 'btn')}</div>` : ''; };
 const hero = () => {
@@ -61,7 +64,7 @@ const pages = {
     const list = C.sortTasks(all.filter(t => t.done ? C.iso(new Date(t.done)) === d : t.due <= C.addDays(d, 1) || C.planOf(t, d)?.d === d));
     const exam = C.testsOf(D, k, d)[0];
     return `<div class="row hd"><button type="button" class="av" data-a="sheet" data-v="kids" aria-label="Đổi bạn hoặc cài đặt">${bee(46)}</button><div class="g"><h1>${esc(k.name)}, sẵn sàng chưa?</h1><p class="sm">${C.longDay(d)}</p></div><span class="pill cnt">${I(T().i, 20)}${bloom()} ${T().one}</span>${help('home')}</div>
-    ${mail()}<div class="two"><div>${hero()}<div class="card"><h3>Nhiệm vụ hôm nay</h3>${list.length ? `<ul>${list.map(item).join('')}</ul>` : '<p class="sm">Hôm nay chưa có nhiệm vụ nào.</p>'}</div></div>
+    ${mail()}<div class="two"><div>${hero()}${L.fresh(cls(), d).length ? B('goclass', '', `<span class="g"><b>Lớp vừa chia sẻ ${L.fresh(cls(), d).length} bài</b><span class="sm">Xem và nhận những bài cậu chưa có</span></span>`, 'card row wide') : ''}<div class="card"><h3>Nhiệm vụ hôm nay</h3>${list.length ? `<ul>${list.map(item).join('')}</ul>` : '<p class="sm">Hôm nay chưa có nhiệm vụ nào.</p>'}</div></div>
     <div>${B('tab', 'gar', garden(), 'scene', `aria-label="Mở ${T().me}"`)}
     <div class="card row">${ring(m, k.limit)}<div class="g"><b>${m} trên ${k.limit} phút</b><p class="sm">${m >= k.limit ? 'Đủ rồi. Rút lui, nghỉ ngơi!' : 'Tập trung hôm nay'}</p></div></div>
     ${next ? `<div class="card"><h3>${C.dayName(next, d).replace(/^./, c => c.toUpperCase())} ở lớp</h3><div class="tags">${C.lessons(k, next).map(s => `<span class="pill" style="background:${sub(s)[1]}">${esc(sub(s)[0])}</span>`).join('')}</div>${B('sheet', 'bag', `<span class="row">${I('bag', 24)}Soạn cặp</span>`, 'btn n')}</div>` : ''}
@@ -72,8 +75,10 @@ const pages = {
     return `<div class="row hd"><h1 class="g">Kế hoạch tác chiến</h1>${V.cal === 'self' ? B('print', '', `<span class="row">${I('print', 24)}In tuần này</span>`, 'btn n') : ''}${help('cal')}</div>${seg('cal', [['self', 'Tự học'], ['class', 'Trên lớp'], ['test', 'Kiểm tra']], V.cal)}${body}`;
   },
   hw() {
+    const c = cls(), tabs = c ? seg('hwtab', [['mine', 'Của tôi'], ['cls', `Lớp ${esc(c.name)}`]], V.hw === 'cls' ? 'cls' : 'mine') : '';
+    if (c && V.hw === 'cls') return `<div class="row hd"><h1 class="g">Bài của cả lớp</h1>${help('cls')}</div>${tabs}${L.kidPage(c, K(), today(), H)}`;
     const all = C.sortTasks(tasks()), open = all.filter(t => !t.done), done = all.filter(t => t.done).slice(0, 20);
-    return `<div class="row hd"><h1 class="g">${open.length ? `Còn ${open.length} nhiệm vụ` : 'Sạch nhiệm vụ'}</h1>${help('hw')}</div>${open.length ? `<div class="card"><ul>${open.map(item).join('')}</ul></div>` : say('Có nhiệm vụ mới thì bấm dấu cộng, tôi ghi lại.')}${done.length ? `<h3 class="t">Vừa hạ xong</h3><div class="card"><ul>${done.map(item).join('')}</ul></div>` : ''}`;
+    return `<div class="row hd"><h1 class="g">${open.length ? `Còn ${open.length} nhiệm vụ` : 'Sạch nhiệm vụ'}</h1>${help('hw')}</div>${tabs}${open.length ? `<div class="card"><ul>${open.map(item).join('')}</ul></div>` : say('Có nhiệm vụ mới thì bấm dấu cộng, tôi ghi lại.')}${done.length ? `<h3 class="t">Vừa hạ xong</h3><div class="card"><ul>${done.map(item).join('')}</ul></div>` : ''}`;
   },
   gar() {
     const k = K(), t = T(), got = k.cards[k.theme], j = Math.max(0, C.jar(D, k)), full = got.length === t.f.length;
@@ -111,7 +116,7 @@ const calClass = () => {
 };
 const calTest = () => {
   const list = C.testsOf(D, K(), today());
-  return `${list.length ? `<div class="two">${list.map(e => `<div class="card"><div class="row">${ico(e.s)}<div class="g"><b>${esc(sub(e.s)[0])}${e.t ? ', ' + esc(e.t) : ''}</b><p class="sm">${C.longDay(e.due)}</p></div><span class="pill boss">${C.diff(today(), e.due) ? `Còn ${C.diff(today(), e.due)} ngày` : 'Hôm nay'}</span></div><div class="row foot">${B('split', e.id, e.split ? 'Đã chia 3 buổi ôn' : 'Chia 3 buổi ôn', 'btn g', e.split || C.diff(today(), e.due) < 1 ? 'disabled' : '')}${B('deltest', e.id, I('trash', 22), 'x', 'aria-label="Xóa lịch kiểm tra"')}</div></div>`).join('')}</div>` : say('Chưa có boss nào xuất hiện. Có lịch kiểm tra thì báo tôi.')}${B('sheet', 'test', 'Thêm lịch kiểm tra', 'btn')}`;
+  return `${list.length ? `<div class="two">${list.map(e => `<div class="card"><div class="row">${ico(e.s)}<div class="g"><b>${esc(sub(e.s)[0])}${e.t ? ', ' + esc(e.t) : ''}</b><p class="sm">${C.longDay(e.due)}</p></div><span class="pill boss">${C.diff(today(), e.due) ? `Còn ${C.diff(today(), e.due)} ngày` : 'Hôm nay'}</span></div><div class="row foot">${B('split', e.id, e.split ? 'Đã chia 3 buổi ôn' : 'Chia 3 buổi ôn', 'btn g', e.split || C.diff(today(), e.due) < 1 ? 'disabled' : '')}${cls() && !e.post ? B('sharetest', e.id, 'Chia sẻ cho lớp', 'chip') : ''}${B('deltest', e.id, I('trash', 22), 'x', 'aria-label="Xóa lịch kiểm tra"')}</div></div>`).join('')}</div>` : say('Chưa có boss nào xuất hiện. Có lịch kiểm tra thì báo tôi.')}${B('sheet', 'test', 'Thêm lịch kiểm tra', 'btn')}`;
 };
 const fileBtn = (id, text) => `<label class="chip file" for="${id}">${I('cam', 22)}${text}</label><input class="hide" type="file" id="${id}" accept="image/*">`;
 const nav = () => `<nav aria-label="Chính">${[['home', 'Hôm nay', 'home'], ['cal', 'Lịch', 'cal'], ['add'], ['hw', 'Nhiệm vụ', 'list'], ['gar', T().n, T().i]].map(([k, n, i]) => k === 'add' ? B('sheet', 'task', I('plus', 28), 'add', 'aria-label="Thêm nhiệm vụ"') : B('tab', k, I(i, 28) + n, '', V.tab === k ? 'aria-current="page"' : '')).join('')}</nav>`;
@@ -130,7 +135,7 @@ const sheets = {
     <label for="ft">Việc cần làm</label>${s.id ? '' : `<div class="tags">${['Làm bài tập trang ', 'Học thuộc ', 'Chép từ mới ', 'Soạn bài '].map(q => chip('fq', q, q.trim())).join('')}</div>`}<input type="text" id="ft" data-f="t" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Bài 5, trang 99" value="${esc(f.t)}">
     <p class="lb">Hạn chót</p><div class="tags">${dates.map(x => chip('fd', x, C.dayName(x, d).replace(/^./, c => c.toUpperCase()) + (x === n && C.lessons(k, x).includes(f.s) ? `, tiết ${esc(sub(f.s)[0])}` : ''), f.due === x)).join('')}<input type="date" data-f="due" id="fdue" aria-label="Chọn ngày khác" min="${d}" value="${f.due}"></div>
     <p class="lb">Mất khoảng bao lâu?</p><div class="tags">${[...new Set([10, 15, 30, ...(s.id ? [] : [60]), f.min])].sort((a, b) => a - b).map(m => chip('fm', m, `${m} phút`, f.min === m)).join('')}</div>${f.min > 30 && !s.id ? '<p class="sm">Tôi chia thành 2 hiệp, mỗi hiệp 30 phút.</p>' : ''}
-    <details ${f.link || f.photo || s.more ? 'open' : ''}><summary>Thêm tài liệu</summary><label for="fl">Đường dẫn tới truyện, bài đọc</label><input type="url" id="fl" data-f="link" autocomplete="off" placeholder="https://" value="${esc(f.link)}">${pic ? `<img class="ref" src="${esc(pic)}" alt="Ảnh đề bài">` : ''}<div class="row">${fileBtn('fphoto', f.photo ? 'Đổi ảnh' : 'Chụp đề bài')}${f.photo ? B('nophoto', '', 'Bỏ ảnh', 'chip') : ''}</div></details>${err()}
+    <details ${f.link || f.photo || s.more ? 'open' : ''}><summary>Thêm tài liệu</summary><label for="fl">Đường dẫn tới truyện, bài đọc</label><input type="url" id="fl" data-f="link" autocomplete="off" placeholder="https://" value="${esc(f.link)}">${pic ? `<img class="ref" src="${esc(pic)}" alt="Ảnh đề bài">` : ''}<div class="row">${fileBtn('fphoto', f.photo ? 'Đổi ảnh' : 'Chụp đề bài')}${f.photo ? B('nophoto', '', 'Bỏ ảnh', 'chip') : ''}</div></details>${err()}${cls() && f.due >= d ? s.id ? find(s.id)?.post ? '<p class="sm foot">Bài này đã có trong nhóm lớp.</p>' : B('sharetask', s.id, 'Chia sẻ cho lớp', 'chip gap2') : `<div class="foot">${chip('fshare', '', 'Chia sẻ cho lớp', f.share)}</div>` : ''}
     <div class="row foot"><button class="btn v g">${s.id ? 'Lưu' : 'Nhận nhiệm vụ'}</button>${s.id ? B('del', s.id, I('trash', 22), 'x', 'aria-label="Xóa bài"') : ''}</div></form>`;
   },
   capture() {
@@ -185,13 +190,20 @@ Object.assign(sheets, {
   },
   pin: s => `${top(s.make ? 'Đặt mã PIN của ba mẹ' : 'Mã PIN của ba mẹ')}<form novalidate data-form="pin"><p class="gap">${s.make ? 'Phần này dành cho người lớn. Đặt 4 số mà con không đoán được, sau này cần nhập lại khi tạo mã, ngừng kết nối hoặc xóa dữ liệu.' : 'Phần này cần ba mẹ. Nhập 4 số ba mẹ đã đặt.'}</p><label for="pn">${s.make ? 'Mã PIN mới' : 'Mã PIN'}</label>${pinBox('pn', 'p', s.f.p)}${s.make ? `<label for="pn2">Nhập lại lần nữa</label>${pinBox('pn2', 'q', s.f.q)}` : ''}${err()}<button class="btn v w">${s.make ? 'Lưu mã PIN' : 'Tiếp tục'}</button>${s.make ? '' : B('forgot', '', 'Quên mã PIN', 'link')}</form>`,
   forgot: s => `${top('Quên mã PIN')}<form novalidate data-form="forgot"><ol class="steps"><li>Trên điện thoại của ba mẹ, chạm hình ong xanh để mở cài đặt.</li><li>Bấm Mời người lớn khác để tạo mã.</li><li>Nhập 6 ký tự đó vào đây.</li></ol><label for="jc">Mã trên điện thoại của ba mẹ</label><input type="text" id="jc" data-f="c" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(s.f.c)}">${err()}<button class="btn v w">Đặt lại mã PIN</button></form>`,
+  cheer: s => `${top('Nhắn cả lớp')}<div class="says">${L.cheerSheet(cls()?.posts.find(p => String(p.id) === s.id), H)}</div>`,
+  // nhóm lớp, phía ba mẹ
+  cls(s) { const v = seen(); return v?.w.cls?.active ? `${top(`Nhóm lớp ${esc(v.w.cls.name)}`)}${L.sheet(v, today(), s.sure, H)}` : top('Bé không còn trong nhóm này'); },
+  cnew: s => `${top('Tạo nhóm lớp')}<form novalidate data-form="cnew">${L.privacy(esc(seen().k.name))}<label for="cn">Tên nhóm</label><input type="text" id="cn" data-f="t" maxlength="30" autocomplete="off" placeholder="4A" value="${esc(s.f.t)}">${err()}<button class="btn v w">Tạo nhóm và lấy mã mời</button></form>`,
+  cjoin: s => `${top(`Đưa ${esc(seen().k.name)} vào nhóm lớp`)}<form novalidate data-form="cjoin">${L.privacy(esc(seen().k.name))}<label for="jc">Mã nhóm, 6 ký tự</label><input type="text" id="jc" data-f="c" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Mã người mời gửi" value="${esc(s.f.c)}">${err()}<div class="row foot">${B('scan', '', `<span class="row">${I('cam', 24)}Quét mã</span>`, 'btn n')}<button class="btn v g">Xin vào nhóm</button></div></form>`,
+  cpost: s => `${top('Việc chung của ba mẹ')}<form novalidate data-form="cpost"><label for="cp">Nội dung</label><input type="text" id="cp" data-f="t" maxlength="200" autocomplete="off" placeholder="Họp phụ huynh lúc 18:00" value="${esc(s.f.t)}"><label for="cd">Ngày, nếu có</label><input type="date" id="cd" data-f="due" min="${today()}" value="${s.f.due}"><p class="sm foot">Mọi phụ huynh trong nhóm đều thấy và gỡ được. Các con không thấy.</p>${err()}<button class="btn v w">Đăng cho cả nhóm</button></form>`,
+  ccode: s => `${top('Mời vào nhóm lớp')}<div class="qr">${s.svg}</div><div class="code">${s.code}</div><p class="mid">Gửi đường dẫn vào nhóm Zalo của phụ huynh, hoặc cho quét mã này. Mỗi nhà xin vào đều phải chờ bạn hoặc phụ huynh khác trong nhóm đồng ý.</p>${B('cshare', '', 'Gửi đường dẫn', 'btn v w')}<p class="sm mid foot">Hết hạn ${C.longDay(C.iso(new Date(s.exp)))}.</p>${B('cinvite', 'new', 'Bỏ mã này, tạo mã khác', 'link')}`,
   code: s => `${top('Mã kết nối')}<div class="qr">${s.svg}</div><div class="code">${s.code}</div><p class="mid">Dùng máy ảnh trên điện thoại của ba mẹ để quét, hoặc mở trang bên dưới rồi nhập mã.</p><p class="mid addr">${N.HOME.replace('https://', '')}</p><p class="sm mid">Dùng một lần, hết hạn lúc ${C.hm(new Date(s.exp))}.</p>`,
   join: s => `${top('Nối với bé')}<form novalidate data-form="join">${inTab ? '<p class="late gap">Bạn đang mở bằng trình duyệt. Hãy ghi lại mã, thêm trang này vào màn hình chính, mở từ biểu tượng rồi nhập mã. Trình duyệt và biểu tượng lưu riêng.</p>' : ''}<p class="lb">Bạn là ai với bé?</p><div class="tags gap">${P.ROLES.map(x => chip('jw', x, x, s.f.who === x)).join('')}</div><label for="jc">Mã 6 ký tự</label><input type="text" id="jc" data-f="c" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Mã trên máy của bé" value="${esc(s.f.c)}"><div class="row foot">${B('scan', '', `<span class="row">${I('cam', 24)}Quét mã</span>`, 'btn n')}<button class="btn v g">Kết nối</button></div>${err()}</form>`,
   scan: () => `${top('Quét mã')}<video id="cam" class="ref" playsinline muted></video><p class="mid">Đưa mã trên máy của bé vào khung hình.</p>`,
   psay(s) { const v = seen(), t = v?.D.tasks.find(t => t.id === s.id); return t ? `${top(s.kind === 'nhac' ? `Nhắc ${esc(v.k.name)}` : `Khen ${esc(v.k.name)}`)}<p class="gap">${esc(t.t)}</p><div class="says">${P.SAYS[s.kind].map((x, i) => B('pnote', `${s.kind}|${t.id}|${i}`, x, 'chip')).join('')}</div><p class="sm foot">${esc(v.k.name)} sẽ thấy khi mở app. App chưa gửi được thông báo ra ngoài màn hình.</p>` : top('Bài này không còn'); },
   padd(s) {
     const f = s.f, v = seen(), k = v.k, d = today(), dates = [...new Set([C.addDays(d, 1), C.nextLesson(k, f.s, d), C.addDays(C.monday(d), 7), f.due])].filter(x => x > d).sort();
-    return `${top(`Thêm bài cho ${esc(k.name)}`)}<form novalidate data-form="padd"><p class="lb">Môn</p><div class="tags gap">${C.subjects(k).map(q => { const c = C.subject(k, q); return chip('ps', q, I(c[2], 20) + esc(c[0]), f.s === q, c[1]); }).join('')}</div><label for="ft">Việc cần làm</label><input type="text" id="ft" data-f="t" maxlength="50" autocomplete="off" placeholder="Bài 5, trang 99" value="${esc(f.t)}"><p class="lb">Hạn nộp</p><div class="tags">${dates.map(x => chip('fd', x, C.dayName(x, d).replace(/^./, c => c.toUpperCase()), f.due === x)).join('')}<input type="date" data-f="due" id="fdue" aria-label="Chọn ngày khác" min="${d}" value="${f.due}"></div><p class="lb">Mất khoảng bao lâu?</p><div class="tags">${[10, 15, 30, 60].map(m => chip('fm', m, `${m} phút`, f.min === m)).join('')}</div>${err()}<p class="sm foot">Con sẽ tự xếp giờ làm.</p><button class="btn v w">Gửi cho ${esc(k.name)}</button></form>`;
+    return `${top(`Thêm bài cho ${esc(k.name)}`)}<form novalidate data-form="padd"><p class="lb">Môn</p><div class="tags gap">${C.subjects(k).map(q => { const c = C.subject(k, q); return chip('ps', q, I(c[2], 20) + esc(c[0]), f.s === q, c[1]); }).join('')}</div><label for="ft">Việc cần làm</label><input type="text" id="ft" data-f="t" maxlength="50" autocomplete="off" placeholder="Bài 5, trang 99" value="${esc(f.t)}"><p class="lb">Hạn nộp</p><div class="tags">${dates.map(x => chip('fd', x, C.dayName(x, d).replace(/^./, c => c.toUpperCase()), f.due === x)).join('')}<input type="date" data-f="due" id="fdue" aria-label="Chọn ngày khác" min="${d}" value="${f.due}"></div><p class="lb">Mất khoảng bao lâu?</p><div class="tags">${[10, 15, 30, 60].map(m => chip('fm', m, `${m} phút`, f.min === m)).join('')}</div>${err()}${v.w.cls?.active ? `<div class="foot">${chip('fshare', '', 'Chia sẻ cho cả lớp', f.share)}</div>` : ''}<p class="sm foot">Con sẽ tự xếp giờ làm.</p><button class="btn v w">Gửi cho ${esc(k.name)}</button></form>`;
   },
   pset(s) {
     return `${top('Cài đặt của ba mẹ')}${views().map(v => `<div class="card"><h3>${esc(v.k.name)}, lớp ${v.k.grade}</h3><p class="sm gap">Đang theo dõi: ${v.w.guardians.filter(g => g.active).map(g => esc(g.label) + (g.me ? ' (bạn)' : '')).join(', ')}</p><div class="tags">${B('pinv', v.k.id, 'Mời người lớn khác', 'chip')}${B('pout', v.k.id, s.sure === v.k.id ? 'Chạm lần nữa để ngừng' : 'Ngừng theo dõi', `chip ${s.sure === v.k.id ? 'no' : ''}`)}</div></div>`).join('')}${B('psheet', 'join', 'Thêm bé', 'btn w gap')}${B('help', 'watch', 'Hướng dẫn sử dụng', 'btn n w gap')}`;
@@ -201,10 +213,10 @@ Object.assign(sheets, {
 /* ---------- Vẽ màn hình ---------- */
 const draw = () => {
   const a = document.activeElement, key = a?.dataset?.a ? [a.dataset.a, a.dataset.v] : a?.id, app = $('app'), sh = $('sheet');
-  const y = app.querySelector('.sc')?.scrollTop ?? 0, sx = app.querySelector('.scroll')?.scrollLeft ?? 0, sy = sh.firstElementChild?.scrollTop ?? 0, page = parent() ? `ba-me${V.pk}` : `${V.tab}${V.cal}${D.cur}`, had = !!sh.firstElementChild;
+  const y = app.querySelector('.sc')?.scrollTop ?? 0, sx = app.querySelector('.scroll')?.scrollLeft ?? 0, sy = sh.firstElementChild?.scrollTop ?? 0, page = parent() ? `ba-me${V.pk}` : `${V.tab}${V.cal}${V.hw}${D.cur}`, had = !!sh.firstElementChild;
   V.week ||= C.monday(today());
   const ready = parent() || K() && !V.adding;
-  app.innerHTML = parent() ? `<div class="in"><main class="sc par" id="main">${P.page({ views: views(), waits: Object.values(N.S.watch).filter(w => w.pending).length, cur: V.pk, kids: V.kidHere, home: N.ROOT, d: today(), at: N.S.at, h: { B, I, esc, bee, help, ico } })}</main></div>` : ready ? `<div class="in">${nav()}<main class="sc" id="main">${pages[V.tab]()}</main></div>` : welcome();
+  app.innerHTML = parent() ? `<div class="in"><main class="sc par" id="main">${P.page({ views: views(), waits: Object.values(N.S.watch).filter(w => w.pending).length, cur: V.pk, kids: V.kidHere, home: N.ROOT, invite: N.S.lop, d: today(), at: N.S.at, h: { B, I, esc, bee, help, ico } })}</main></div>` : ready ? `<div class="in">${nav()}<main class="sc" id="main">${pages[V.tab]()}</main></div>` : welcome();
   if (!V.sheet) V.open = false;
   const s = ready && V.sheet; sh.className = s ? `sheet ${s.t === 'run' ? 'fu' : ''}` : '';
   sh.innerHTML = s ? `<div role="dialog" aria-modal="true" tabindex="-1">${sheets[s.t](s)}</div>` : ''; app.inert = !!s;
@@ -220,7 +232,7 @@ const loadPix = async id => { if (V.pix[id] !== undefined) return; V.pix[id] = n
 
 /* ---------- Đồng bộ: sau mỗi thay đổi, khi mở app, và mỗi 20 giây khi app đang mở ---------- */
 let st; const later = () => { clearTimeout(st); st = setTimeout(sync, 1500); };
-const LIVE = new Set(['link', 'pset']);
+const LIVE = new Set(['link', 'pset', 'cls']);
 let syncing; const sync = () => syncing ??= (async () => {
   let changed = false; const err = () => {};
   if (N.S.drop.length) await N.flushDrop().catch(err);
@@ -247,6 +259,9 @@ const finish = t => { t.done = new Date().toISOString(); touch(t); V.sheet = { t
 const askPin = (make, then) => { const prev = V.sheet; V.sheet = { t: 'pin', make, f: { p: '', q: '' }, prev, back: prev?.t, then }; draw(); $('pn').focus(); };
 const guard = (then, need) => { if (V.open || !N.S.pin && !need) then(); else askPin(!N.S.pin, then); return false; };
 const linked = () => D.kids.some(k => k.cloud);
+
+// Đăng bài lên nhóm lớp rồi gắn mã bài vào các nhiệm vụ của mình
+const share = async (what, x, own) => { const k = K(), id = await N.rpc('class_post', { k: k.cloud, what, d: { s: x.s, n: x.s in C.SUB ? '' : sub(x.s)[0], t: x.t, due: x.due, min: x.min } }); for (const t of own) { t.post = String(id); touch(t); } save(); await fresh(); };
 
 /* ---------- Hành động ---------- */
 const openSheet = v => {
@@ -291,6 +306,29 @@ const A = {
   // căn cứ, soạn cặp
   theme(v) { K().theme = v; touch(K()); }, card(v) { const k = K(); if (C.jar(D, k) >= C.JAR) k.cards[k.theme].unshift(+v); touch(k); V.sheet = null; },
   pack(v) { const k = K(), n = C.nextSchoolDay(k, today()); if (k.bag.d !== n) k.bag = { d: n, got: [] }; flip(k.bag.got, v); touch(k); },
+  // nhóm lớp, phía máy của bé
+  hwtab(v) { V.hw = v; }, goclass() { V.tab = 'hw'; V.hw = 'cls'; }, fshare() { V.sheet.f.share = !V.sheet.f.share; }, cheer(v) { V.sheet = { t: 'cheer', id: v }; },
+  take(v) {
+    const p = cls().posts.find(p => String(p.id) === v), k = K(), x = p.data; let s = x.s;
+    if (!(s in C.SUB)) { const c = k.custom.find(c => c.n === x.n); if (c) s = c.id; else { s = 'c_' + C.uid(); k.custom.push({ id: s, n: x.n || 'Môn khác' }); touch(k); } }
+    if (p.kind === 'task') D.tasks.push(...C.makeTasks(k.id, { s, t: x.t, due: x.due, min: x.min }).map(t => ({ ...t, post: v }))); else D.tests.push({ id: C.uid(), kid: k.id, s, t: x.t, due: x.due, split: false, post: v, u: Date.now(), x: 0 });
+    p.st = 1; p.taken++; toast(p.kind === 'task' ? 'Đã nhận. Nhớ lên lịch.' : 'Đã ghi vào lịch kiểm tra.');
+  },
+  sharetask(v) { const t = find(v); busy(async () => { await share('task', t, [t]); V.sheet = null; draw(); toast('Đã chia sẻ cho lớp.'); }); return false; },
+  sharetest(v) { const e = D.tests.find(t => t.id === v); busy(async () => { await share('test', { ...e, min: 30 }, [e]); draw(); toast('Đã chia sẻ cho lớp.'); }); return false; },
+  sharett() { const k = K(); busy(async () => { await N.rpc('class_post', { k: k.cloud, what: 'tt', d: { tt: k.tt, times: k.times, custom: k.custom } }); await fresh(); draw(); toast('Đã chia sẻ thời khóa biểu.'); }); return false; },
+  usett(v) {
+    const k = K(), old = structuredClone(k), x = cls().posts.find(p => String(p.id) === v).data, c = C.clean({ v: 1, kids: [{ ...k, tt: x.tt, times: x.times, custom: [...k.custom, ...x.custom.filter(a => !k.custom.some(b => b.id === a.id))] }] }).kids[0];
+    Object.assign(k, { tt: c.tt, times: c.times, custom: c.custom }); touch(k); toast('Đã dùng lịch của lớp.', () => { Object.assign(k, { tt: old.tt, times: old.times, custom: old.custom }); touch(k); go(); });
+  },
+  say(v) { const [p, i] = v.split('|'); busy(async () => { await N.rpc('class_mark', { k: K().cloud, p: +p, state: null, say: +i }); await fresh(); V.sheet = null; draw(); toast('Đã nhắn cả lớp.'); }); return false; },
+  unpost(v) { busy(async () => { await N.rpc('class_unpost', { k: K().cloud, p: +v }); await fresh(); draw(); toast('Đã gỡ khỏi nhóm lớp.'); }); return false; },
+  // nhóm lớp, phía ba mẹ
+  cinvite(v) { const back = 'cls', k = seen().k.id; busy(async () => { const x = await N.rpc('class_code', { k, fresh: v === 'new' }); V.sheet = { t: 'ccode', code: x.code, exp: x.exp, svg: await N.qr(N.classLink(x.code)), back }; draw(); }); return false; },
+  cshare() { const url = N.classLink(V.sheet.code), text = `Mời vào nhóm lớp trên Ong Đêm Ba Mẹ. Mã nhóm: ${V.sheet.code}`; if (navigator.share) navigator.share({ text, url }).catch(() => {}); else navigator.clipboard.writeText(`${text}\n${url}`).then(() => toast('Đã chép đường dẫn.'), () => toast('Không chép được. Đọc mã cho người nhận.')); return false; },
+  cok(v) { const k = seen().k.id; busy(async () => { await N.rpc('class_ok', { k, m: v }); await fresh(); draw(); }); return false; },
+  cout(v) { const w = seen(), m = w.w.cls.members?.find(m => m.id === v); if (m?.active && V.sheet.sure !== v) { V.sheet.sure = v; return; } busy(async () => { await N.rpc('class_out', { k: w.k.id, m: v }); await fresh(); if (v === w.k.id) V.sheet = null; draw(); }); return false; },
+  punpost(v) { const k = seen().k.id; busy(async () => { await N.rpc('class_unpost', { k, p: +v }); await fresh(); draw(); toast('Đã gỡ.'); }); return false; },
   // kết nối, phía máy của bé. Các hàm chờ mạng trả về false và tự vẽ lại.
   noted() { N.state(K()).seen.push(...N.state(K()).notes.filter(n => !n.seen_at).map(n => n.id)); N.save(); },
   lkon() { return guard(() => busy(async () => { const k = K(); await N.connect(k); save(); await fresh(); await newCode(k.cloud, 'link'); }), 1); },
@@ -300,9 +338,9 @@ const A = {
   lkoff() { return guard(() => { if (!V.sheet.sure) V.sheet.sure = 1; else { const k = K(); N.S.drop.push(k.cloud); delete k.cloud; N.save(); V.sheet = null; toast('Đã ngừng kết nối.'); } go(); }); },
   // kết nối, phía ba mẹ
   pkid(v) { V.pk = v; },
-  psheet(v) { if (v === 'join' && V.kidHere.length) return; const k = seen()?.k, d = today(); V.sheet = { t: v, f: { join: () => ({ who: N.S.label, c: '' }), padd: () => ({ s: 'toan', t: '', due: C.nextLesson(k, 'toan', d), min: 15 }) }[v]?.(), back: V.sheet?.t }; },
+  psheet(v) { if (v === 'join' && V.kidHere.length) return; const k = seen()?.k, d = today(); V.sheet = { t: v, f: { cnew: () => ({ t: '' }), cjoin: () => ({ c: N.S.lop ?? '' }), cpost: () => ({ t: '', due: '' }), join: () => ({ who: N.S.label, c: '' }), padd: () => ({ s: 'toan', t: '', due: C.nextLesson(k, 'toan', d), min: 15 }) }[v]?.(), back: V.sheet?.t }; },
   jw(v) { V.sheet.f.who = v; }, ps(v) { const f = V.sheet.f, k = seen().k, d = today(); if (f.due === C.nextLesson(k, f.s, d)) f.due = C.nextLesson(k, v, d); f.s = v; },
-  scan() { const f = V.sheet.f, back = V.sheet.back; V.sheet = { t: 'scan', back }; draw(); N.scanner($('cam'), c => { V.sheet = { t: 'join', f: { ...f, c }, back }; draw(); }).catch(() => { V.sheet = { t: 'join', f, back, err: 'Không mở được máy ảnh. Nhập mã bằng tay cũng được.' }; draw(); }); return false; },
+  scan() { const { f, back, t } = V.sheet; V.sheet = { t: 'scan', back }; draw(); N.scanner($('cam'), c => { V.sheet = { t, f: { ...f, c }, back }; draw(); }).catch(() => { V.sheet = { t, f, back, err: 'Không mở được máy ảnh. Nhập mã bằng tay cũng được.' }; draw(); }); return false; },
   psay(v) { const [kind, id] = v.split('|'); V.sheet = { t: 'psay', kind, id }; },
   pnote(v) { const [what, tk, i] = v.split('|'); busy(async () => { const x = await N.rpc('note_add', { k: seen().k.id, what, tk, m: P.SAYS[what]?.[i] ?? '' }); await fresh(); V.sheet = null; draw(); toast(x === 'already' ? 'Người khác vừa làm việc này rồi.' : 'Đã gửi.'); }); return false; },
   pok(v) { const [k, p] = v.split('|'); busy(async () => { await N.rpc('guardian_ok', { k, p }); await fresh(); draw(); }); return false; }, pno(v) { const [k, p] = v.split('|'); busy(async () => { await N.rpc('guardian_out', { k, p }); await fresh(); draw(); }); return false; },
@@ -319,7 +357,7 @@ const forms = {
   task() {
     const s = V.sheet, f = s.f; if (!f.t.trim()) return s.err = 'Ghi việc cần làm trước đã.'; if (!f.due) return s.err = 'Chọn hạn chót đã.';
     if (f.link.trim()) { const l = C.safeLink(/^https?:\/\//i.test(f.link.trim()) ? f.link.trim() : 'https://' + f.link.trim()); if (!l) return s.err = 'Đường dẫn chưa đúng.'; f.link = l; } else f.link = '';
-    if (s.id) { const t = find(s.id); Object.assign(t, { ...f, t: f.t.trim() }); if (t.plan && !t.done && !C.canPlan(t, t.plan.d, today())) t.plan = null; touch(t); } else { D.tasks.push(...C.makeTasks(D.cur, f)); toast('Đã nhận nhiệm vụ.'); }
+    if (s.id) { const t = find(s.id); Object.assign(t, { ...f, t: f.t.trim() }); if (t.plan && !t.done && !C.canPlan(t, t.plan.d, today())) t.plan = null; touch(t); } else { const own = C.makeTasks(D.cur, f); D.tasks.push(...own); toast('Đã nhận nhiệm vụ.'); if (f.share && cls()) busy(async () => { await share('task', { ...f, t: f.t.trim() }, own); draw(); toast('Đã nhận và chia sẻ cho lớp.'); }); }
     V.sheet = s.back ? { t: s.back } : null;
   },
   test() { const s = V.sheet, f = s.f; if (!f.due || f.due < today()) return s.err = 'Chọn ngày kiểm tra đã.'; D.tests.push({ id: C.uid(), kid: D.cur, s: f.s, t: f.t.trim(), due: f.due, split: false, u: Date.now(), x: 0 }); V.sheet = null; },
@@ -344,8 +382,11 @@ const forms = {
   },
   padd() {
     const s = V.sheet, f = s.f; if (!f.t.trim()) return s.err = 'Ghi việc cần làm trước đã.'; if (!f.due || f.due < today()) return s.err = 'Chọn hạn nộp đã.';
-    busy(async () => { const k = seen().k; for (const t of C.makeTasks(k.id, f)) await N.rpc('task_add', { k: k.id, s: t.s, t: t.t, due: t.due, min: t.min }); await fresh(); V.sheet = null; draw(); toast(`Đã gửi cho ${k.name}.`); });
+    busy(async () => { const k = seen().k; for (const t of C.makeTasks(k.id, f)) await N.rpc('task_add', { k: k.id, s: t.s, t: t.t, due: t.due, min: t.min }); if (f.share) await N.rpc('class_post', { k: k.id, what: 'task', d: { s: f.s, n: f.s in C.SUB ? '' : C.subject(k, f.s)[0], t: f.t.trim(), due: f.due, min: f.min } }); await fresh(); V.sheet = null; draw(); toast(`Đã gửi cho ${k.name}${f.share ? ' và cả lớp' : ''}.`); });
   },
+  cnew() { const s = V.sheet, k = seen().k.id, nm = s.f.t.trim(); if (!nm) return s.err = 'Đặt tên nhóm trước đã.'; busy(async () => { await N.rpc('class_new', { k, nm }); await fresh(); }).then(() => { if (seen().w.cls?.active) A.cinvite(''); }); },
+  cjoin() { const s = V.sheet, k = seen().k.id, c = N.readCode(s.f.c); if (!c) return s.err = 'Mã gồm 6 chữ và số.'; busy(async () => { try { await N.rpc('class_join', { k, c }); } catch (e) { s.err = N.explain(e); draw(); return; } N.S.lop = ''; await fresh(); V.sheet = null; draw(); toast(seen().w.cls?.active ? 'Đã vào nhóm.' : 'Đã gửi yêu cầu, chờ một phụ huynh trong nhóm đồng ý.'); }); },
+  cpost() { const s = V.sheet, k = seen().k.id; if (!s.f.t.trim()) return s.err = 'Ghi nội dung trước đã.'; busy(async () => { await N.rpc('class_post', { k, what: 'adult', d: { t: s.f.t, due: s.f.due } }); await fresh(); V.sheet = { t: 'cls' }; draw(); toast('Đã đăng cho cả nhóm.'); }); },
   custom() { const s = V.sheet, n = s.f.t.trim(); if (!n) return s.err = 'Nhập tên môn đã.'; const id = 'c_' + C.uid(); K().custom.push({ id, n }); touch(K()); V.paint = id; V.sheet = null; },
 };
 
@@ -406,7 +447,8 @@ try { const saved = await DB.read(); if (saved) { D = C.clean(saved); if (saved.
 await N.load().catch(() => {});
 if (parent()) { V.kidHere = D.kids.map(k => k.name); D = C.blank(); } // chỉ để biết đây có phải máy của bé không
 if (location.hash.startsWith('#noi=')) { const c = N.readCode(location.hash); if (!parent()) location.replace(N.link(c)); else { history.replaceState(null, '', location.pathname); if (c && !V.kidHere.length) V.sheet = { t: 'join', f: { who: N.S.label, c } }; } }
-addEventListener('hashchange', () => location.hash.startsWith('#noi=') && location.reload());
+if (location.hash.startsWith('#lop=')) { const c = N.readCode(location.hash); if (!parent()) location.replace(N.classLink(c)); else { history.replaceState(null, '', location.pathname); if (c) { N.S.lop = c; N.save(); if (seen() && !seen().w.cls) V.sheet = { t: 'cjoin', f: { c } }; } } }
+addEventListener('hashchange', () => /^#(noi|lop)=/.test(location.hash) && location.reload());
 draw(); tick(); sync();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register(N.ROOT + 'sw.js').then(r => {
   const ask = w => w && toast('Ong Đêm có bản mới.', () => { w.postMessage('go'); }, 'Cập nhật');

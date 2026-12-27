@@ -1,5 +1,6 @@
 // Màn hình của ba mẹ. Chỉ tạo HTML; hành động nằm trong app.js.
 import * as C from './core.js';
+import * as L from './lop.js';
 export const ROLES = ['Ba', 'Mẹ', 'Ông', 'Bà', 'Cô chú'];
 export const SAYS = {
   nhac: ['Con xếp giờ làm bài này nhé.', 'Con làm xong thì nhớ đánh dấu nhé.', 'Có chỗ nào khó, con gọi ba mẹ giúp nhé.'],
@@ -14,12 +15,12 @@ export const summary = (v, d) => {
   return { hot: C.sortTasks(of(['late', 'risk'])), open: C.sortTasks(of(['miss', 'free', 'plan'])), done: C.sortTasks(all.filter(t => t.done && C.iso(new Date(t.done)) >= C.addDays(d, -6))),
     week: C.DAY.map((_, i) => C.minutes(v.D, v.k, C.addDays(mon, i))), doneWeek: all.filter(t => t.done && C.iso(new Date(t.done)) >= mon).length };
 };
-export const page = ({ views, waits, cur, kids, home, d, at, h }) => {
+export const page = ({ views, waits, cur, kids, home, invite, d, at, h }) => {
   const { B, I, esc, bee, help, ico } = h, v = views.find(x => x.k.id === cur) ?? views[0];
   const top = `<div class="row hd"><button type="button" class="av" data-a="psheet" data-v="pset" aria-label="Cài đặt của ba mẹ">${bee(46)}</button><div class="g"><h1>Theo dõi bài tập</h1><p class="sm">${at ? `Cập nhật lúc ${clock(at)}` : C.longDay(d)}</p></div>${help('watch')}</div>`;
   const wait = waits ? `<div class="card"><b>Đang chờ duyệt</b><p class="sm">Người đã nối trước với bé cần mở app và bấm Đồng ý. Nếu người đó mất máy, sau 24 giờ có thể duyệt trên máy của bé.</p></div>` : '';
   if (!v && kids.length) return `${top}<div class="card"><h3>Đây là máy của ${kids.map(esc).join(', ')}</h3><p>Trang này dành cho điện thoại của ba mẹ, không dùng trên máy của con.</p><p class="sm foot">Nếu đây đúng là máy của ba mẹ và bé chỉ được tạo để dùng thử, hãy mở trang của con, vào Cài đặt, xóa bé khỏi máy rồi quay lại.</p><a class="btn w" href="${home}">Về trang của con</a></div>`;
-  if (!v) return `${top}${wait}<div class="card"><h3>${waits ? 'Nối thêm bé khác' : 'Nối với máy của con'}</h3><ol class="steps"><li>Cầm máy của con, mở Ong Đêm, vào Cài đặt.</li><li>Ở phần Dành cho bố mẹ, bấm Kết nối ba mẹ.</li><li>Quét mã hiện ra, hoặc nhập 6 ký tự.</li></ol>${B('psheet', 'join', 'Nhập hoặc quét mã', 'btn v w')}</div><p class="sm">Trang này chỉ dành cho người lớn. <a href="${home}">Con dùng trang riêng ở đây.</a></p>`;
+  if (!v) return `${top}${wait}${invite ? `<div class="card"><h3>Lời mời vào nhóm lớp</h3><p>Mã nhóm: <b>${esc(invite)}</b></p><p class="sm">Đã cài app thì mở từ biểu tượng ong xanh, vào mục Nhóm lớp và nhập mã này. Chưa cài thì nối với máy của con trước.</p></div>` : ''}<div class="card"><h3>${waits ? 'Nối thêm bé khác' : 'Nối với máy của con'}</h3><ol class="steps"><li>Cầm máy của con, mở Ong Đêm, vào Cài đặt.</li><li>Ở phần Dành cho bố mẹ, bấm Kết nối ba mẹ.</li><li>Quét mã hiện ra, hoặc nhập 6 ký tự.</li></ol>${B('psheet', 'join', 'Nhập hoặc quét mã', 'btn v w')}</div><p class="sm">Trang này chỉ dành cho người lớn. <a href="${home}">Con dùng trang riêng ở đây.</a></p>`;
   const s = summary(v, d), k = v.k, asks = v.w.guardians.filter(g => !g.active), exams = C.testsOf(v.D, k, d).slice(0, 4), max = Math.max(k.limit, ...s.week);
   const note = (t, kind) => v.w.notes.findLast(n => n.task === t.id && n.kind === kind);
   const row = t => {
@@ -35,5 +36,6 @@ export const page = ({ views, waits, cur, kids, home, d, at, h }) => {
   <div>${B('psheet', 'padd', 'Thêm bài cô giao', 'btn w gap')}
   <div class="card"><h3>Tuần này</h3><p>Xong ${s.doneWeek} bài, tập trung ${s.week.reduce((a, b) => a + b, 0)} phút.</p><div class="bars">${s.week.map((m, i) => `<div><small>${m || ''}</small><i style="height:${Math.round(m / max * 70)}px"></i><span class="${C.addDays(C.monday(d), i) === d ? 'now' : ''}">${C.DAY[i]}</span></div>`).join('')}</div><p class="sm">Mức tối đa đã đặt: ${k.limit} phút mỗi ngày.</p></div>
   ${exams.length ? `<div class="card"><h3>Sắp kiểm tra</h3><ul>${exams.map(e => `<li class="hw">${ico(e.s, k)}<div class="g txt"><b>${esc(C.subject(k, e.s)[0])}${e.t ? ', ' + esc(e.t) : ''}</b><span class="sm">${C.longDay(e.due)}${e.split ? ', đã chia buổi ôn' : ''}</span></div></li>`).join('')}</ul></div>` : ''}
+  ${L.card(v, d, invite, h)}
   <p class="sm">Máy của ${esc(k.name)} gửi dữ liệu lần cuối lúc ${clock(v.w.seen)}. App chỉ biết những gì con tự đánh dấu.</p></div></div>`;
 };

@@ -13,7 +13,7 @@ export const load = async () => { S = { ...blank(), ...await DB.readSync(SLOT) }
 const move = async () => { const { mode, watch, ...kid } = S; if (!await DB.readSync('sync-bm')) await DB.writeSync('sync-bm', { ...blank(), auth: S.auth, label: S.label, watch }); S = { ...blank(), ...(Object.keys(S.kids).length ? kid : {}) }; await save(); location.replace(HOME); };
 export const save = () => DB.writeSync(SLOT, structuredClone(S)).catch(() => {});
 
-const MSG = { no_access: 'Kết nối này không còn hiệu lực.', wait: 'Cần chờ đủ 24 giờ, hoặc nhờ người đã nối đồng ý.', too_many: 'Đã đủ số lượng cho phép.', bad_data: 'Thông tin chưa đúng.', bad_code: 'Mã không đúng hoặc đã hết hạn. Tạo mã mới trên máy của bé.', slow_down: 'Nhập sai nhiều lần quá. Thử lại sau một giờ.', own_device: 'Đây là máy của bé. Nhập mã trên điện thoại của ba mẹ.', offline: 'Chưa có mạng. Thử lại sau.', off: 'Máy chủ chưa bật kết nối. Báo người quản trị.' };
+const MSG = { no_access: 'Kết nối này không còn hiệu lực.', wait: 'Cần chờ đủ 24 giờ, hoặc nhờ người đã nối đồng ý.', too_many: 'Đã đủ số lượng cho phép.', bad_class_code: 'Mã không đúng hoặc đã hết hạn. Hỏi người mời mã mới.', in_class: 'Bé đã ở trong một nhóm lớp. Rời nhóm cũ trước đã.', no_class: 'Bé không còn trong nhóm này.', bad_data: 'Thông tin chưa đúng.', bad_code: 'Mã không đúng hoặc đã hết hạn. Tạo mã mới trên máy của bé.', slow_down: 'Nhập sai nhiều lần quá. Thử lại sau một giờ.', own_device: 'Đây là máy của bé. Nhập mã trên điện thoại của ba mẹ.', offline: 'Chưa có mạng. Thử lại sau.', off: 'Máy chủ chưa bật kết nối. Báo người quản trị.' };
 export const explain = e => MSG[e.message] ?? 'Chưa kết nối được. Thử lại sau.';
 const post = async (path, body, token) => {
   let r; try { r = await fetch(HOST + path, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) }); } catch { throw new Error('offline'); }
@@ -53,7 +53,22 @@ export const syncKid = async (get, k) => {
     }
     const sig = JSON.stringify([st.guardians, st.notes]); st.ver = r.ver; st.guardians = r.guardians; st.notes = r.notes; if (sig !== JSON.stringify([r.guardians, r.notes])) changed = true;
   }
+  changed = await syncClass(get, k, st).catch(() => false) || changed; // chưa có nhóm hay mất mạng thì vẫn dùng app bình thường
   save(); return changed;
+};
+// Nhóm lớp: báo bài chung nào bé đã nhận hoặc đã xong, dựa vào bài có `post` trùng mã
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const syncClass = async (get, k, st) => {
+  const was = JSON.stringify(st.cls ?? null); let cls = await rpc('class_feed', { k: k.cloud }), sent = false;
+  for (const p of cls?.posts ?? []) {
+    if (p.kind !== 'task' && p.kind !== 'test') continue;
+    const list = get()[KINDS[p.kind]].filter(r => r.kid === k.id && !r.x); let mine = list.filter(r => r.post === String(p.id));
+    if (!mine.length) { const t = list.find(r => !r.post && r.s === p.data.s && r.due === p.data.due && same(r.t, p.data.t)); if (t) { t.post = String(p.id); t.u = Math.max(Date.now(), t.u + 1); mine = [t]; } } // tự ghi trùng bài lớp chia sẻ
+    const state = !mine.length ? 0 : p.kind === 'task' && mine.every(r => r.done) ? 2 : 1;
+    if (state !== p.st) { await rpc('class_mark', { k: k.cloud, p: p.id, state, say: null }); sent = true; }
+  }
+  if (sent) cls = await rpc('class_feed', { k: k.cloud });
+  st.cls = cls; return sent || was !== JSON.stringify(cls);
 };
 export const flushDrop = async () => { for (const id of [...S.drop]) { try { await rpc('kid_delete', { k: id }); } catch (e) { if (e.message !== 'no_access') throw e; } S.drop = S.drop.filter(x => x !== id); delete S.kids[id]; save(); } };
 
@@ -78,7 +93,7 @@ export const pull = async () => {
   for (const r of list) {
     if (r.pending) { next[r.id] = { pending: true }; continue; }
     const items = { ...S.watch[r.id]?.items }; for (const i of r.items) items[i.id] = i;
-    next[r.id] = { items, ver: r.ver, profile: r.profile, guardians: r.guardians, notes: r.notes, seen: r.seen_at };
+    next[r.id] = { items, ver: r.ver, profile: r.profile, guardians: r.guardians, notes: r.notes, seen: r.seen_at, cls: await rpc('class_feed', { k: r.id }).catch(() => S.watch[r.id]?.cls ?? null) };
   }
   S.watch = next; S.at = Date.now(); save();
 };
@@ -91,7 +106,8 @@ export const view = id => {
 
 /* ---------- Mã QR ---------- */
 export const link = code => `${HOME}#noi=${code}`;
-export const readCode = s => /^[A-Z2-9]{6}$/.exec((/#noi=(\w+)/.exec(s)?.[1] ?? s).trim().toUpperCase())?.[0] ?? '';
+export const classLink = code => `${HOME}#lop=${code}`;
+export const readCode = s => /^[A-Z2-9]{6}$/.exec((/#(?:noi|lop)=(\w+)/.exec(s)?.[1] ?? s).trim().toUpperCase())?.[0] ?? '';
 export const qr = async text => { const { default: make } = await import('../vendor/qrcode.js'), q = make(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true }); };
 export const scanner = async (video, found) => {
   if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = ROOT + 'vendor/jsqr.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
